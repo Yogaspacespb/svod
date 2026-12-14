@@ -347,7 +347,7 @@ td.r{text-align:right;font-variant-numeric:tabular-nums}
 <div class="panel">
 <h3>Детализация</h3><div class="panel-sub"></div>
 <div class="twrap"><table>
-<thead><tr><th style="width:32px">#</th><th>Администратор</th><th class="r">Услуги</th><th class="r">Товары</th><th class="r">Итого</th><th class="r">Смены</th><th class="r">В смену</th><th class="r">First, шт.</th><th class="r">Новым, руб.</th></tr></thead>
+<thead><tr><th>Администратор</th><th class="r">Услуги</th><th class="r">Товары</th><th class="r">Всего</th><th class="r">Смены</th><th class="r">БУ</th><th class="r">ББ</th><th class="r">ВУ</th><th class="r">ВВ</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">First</th><th class="r">First ₽</th><th class="r">Конв.</th></tr></thead>
 <tbody id="aAdminTable"></tbody>
 </table></div>
 </div>
@@ -1925,14 +1925,14 @@ const CATS_DEC={labels:WEEKS_DEC.labels,abon:{morn:[242.125],eve:[259.44975],wkn
 const TRIAL_DEC={labels:WEEKS_DEC.labels,visits:[789],trial:[72],conversion:[null]};
 const FIRST_SPLIT_DEC={labels:WEEKS_DEC.labels,trial:[72],friend:[15]};
 const ADMINS_DEC=[
-{name:'Яна Часовская',abon:98675,tovar:45838.50,shifts:3,newQty:8,newRub:64320},
-{name:'Настя Проценко',abon:99265,tovar:22315.25,shifts:3,newQty:5,newRub:37040},
-{name:'Аня Лесная',abon:43125,tovar:23989,shifts:2,newQty:5,newRub:29200},
-{name:'Аня Цибенко',abon:63810,tovar:3332,shifts:1,newQty:1,newRub:9200},
-{name:'Виктория Болдина',abon:46503,tovar:2620,shifts:1,newQty:4,newRub:20000},
-{name:'Мария Смирнова',abon:29950,tovar:4903,shifts:3,newQty:4,newRub:20000},
-{name:'Марина Дьячук',abon:0,tovar:13962,shifts:1,newQty:0,newRub:0},
-].map(d=>({...d,total:d.abon+d.tovar,perShift:d.shifts>0?Math.round((d.abon+d.tovar)/d.shifts):0})).sort((a,b)=>b.total-a.total);
+{name:'Аня Цибенко',abon:63810,tovar:3332,shifts:1,bu:1,bb:0,vu:0,vv:0,newQty:6,firstQty:1,newRub:9200},
+{name:'Аня Лесная',abon:43125,tovar:23989,shifts:2,bu:0,bb:1,vu:1,vv:0,newQty:16,firstQty:5,newRub:29200},
+{name:'Виктория Болдина',abon:46503,tovar:2620,shifts:1,bu:0,bb:1,vu:0,vv:0,newQty:4,firstQty:4,newRub:20000},
+{name:'Яна Часовская',abon:98675,tovar:45838.50,shifts:3,bu:0,bb:2,vu:1,vv:0,newQty:26,firstQty:8,newRub:64320},
+{name:'Мария Смирнова',abon:29950,tovar:4903,shifts:3,bu:3,bb:0,vu:0,vv:0,newQty:9,firstQty:4,newRub:20000},
+{name:'Марина Дьячук',abon:0,tovar:13962,shifts:1,bu:1,bb:0,vu:0,vv:0,newQty:2,firstQty:0,newRub:0},
+{name:'Настя Проценко',abon:99265,tovar:22315.25,shifts:3,bu:0,bb:1,vu:0,vv:2,newQty:25,firstQty:5,newRub:37040},
+].map(d=>({...d,total:d.abon+d.tovar,perShift:d.shifts>0?(d.abon+d.tovar)/d.shifts:0,conversion:d.newQty>0?d.firstQty/d.newQty*100:0}));
 const TRIAL_PIE2_DEC={labels:[],qty:[],revenue:[],colors:['#5c6937','#a3b86d','#F0803B','#9b89c4']};
 const NEWBIES_DEC={labels:['Яна Ч.','Настя П.','Аня Л.','Виктория Б.','Мария С.'],qty:[8,5,5,4,4],revenue:[64320,37040,29200,20000,20000],colors:['#5C6937','#A2B9C9','#9b89c4','#F0803B','#cae7fb']};
 
@@ -2518,7 +2518,7 @@ function renderMay(){
     const totalAll=totalAbon+totalTovar;
     const totalNew=ADMINS_MAY.reduce((s,a)=>s+a.newQty,0);
     const totalNewR=ADMINS_MAY.reduce((s,a)=>s+a.newRub,0);
-    const leader=active[0];
+    const leader=[...active].sort((a,b)=>b.total-a.total)[0];
     safeSet('ya-total',fmtK(totalAll));
     safeSet('ya-abon',fmtK(totalAbon));
     safeSet('ya-tovar',fmtK(totalTovar));
@@ -4702,33 +4702,38 @@ function renderDec(){
     }
 
     const tb=document.getElementById('dAdminTable');
-    const maxTotal=Math.max(...ADMINS_DEC.map(a=>a.total));
-    const maxTovar=Math.max(...ADMINS_DEC.map(a=>a.tovar),1);
-    const maxAbon=Math.max(...ADMINS_DEC.map(a=>a.abon));
-    const maxTovarVal=Math.max(...ADMINS_DEC.map(a=>a.tovar));
-    const maxNewQty=Math.max(...ADMINS_DEC.map(a=>a.newQty));
-    ADMINS_DEC.forEach((adm,rank)=>{
+    const moneyExact=v=>Number(v).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});
+    ADMINS_DEC.forEach(adm=>{
       const tr=document.createElement('tr');
-      const bc=rank===0?'b1':rank===1?'b2':rank===2?'b3':'bn';
-      const pb=Math.round(adm.total/maxTotal*100);
-      const badges=(adm.abon===maxAbon?'<span title="Лидер по продажам услуг" style="font-size:13px;margin-left:4px">💰</span>':'')
-        +(adm.tovar===maxTovarVal?'<span title="Лидер по продажам товаров" style="font-size:13px;margin-left:4px">🛍️</span>':'')
-        +(maxNewQty>0&&adm.newQty===maxNewQty?'<span title="Лидер по кол-ву новичков" style="font-size:13px;margin-left:4px">👥</span>':'');
-      tr.innerHTML=`<td><span class="bx ${bc}">${rank+1}</span></td><td style="font-weight:500">${adm.name}${badges}</td>
-        <td class="r"><div class="mbar"><div class="mbar-bg"><div class="mbar-fill" style="width:${pb}%"></div></div><span class="mbar-val">${fmt(adm.abon)}</span></div></td>
-        <td class="r"><div class="mbar"><div class="mbar-bg"><div class="mbar-fill o" style="width:${Math.round(adm.tovar/maxTovar*100)}%"></div></div><span class="mbar-val">${fmt(adm.tovar)}</span></div></td>
-        <td class="r" style="font-weight:600">${fmt(adm.total)}</td>
-        <td class="r">${adm.shifts||'—'}</td>
-        <td class="r">${adm.perShift>0?fmt(adm.perShift):'—'}</td>
-        <td class="r">${adm.newQty||'—'}</td>
-        <td class="r">${adm.newRub>0?fmt(adm.newRub):'—'}</td>`;
+      tr.innerHTML=`<td style="font-weight:500;white-space:nowrap">${adm.name}</td>
+        <td class="r">${moneyExact(adm.abon)}</td>
+        <td class="r">${moneyExact(adm.tovar)}</td>
+        <td class="r" style="font-weight:600">${moneyExact(adm.total)}</td>
+        <td class="r">${adm.shifts}</td>
+        <td class="r">${adm.bu}</td>
+        <td class="r">${adm.bb}</td>
+        <td class="r">${adm.vu}</td>
+        <td class="r">${adm.vv}</td>
+        <td class="r">${moneyExact(adm.perShift)}</td>
+        <td class="r">${adm.newQty}</td>
+        <td class="r">${adm.firstQty}</td>
+        <td class="r">${moneyExact(adm.newRub)}</td>
+        <td class="r">${adm.conversion===100?'100%':adm.conversion.toFixed(1).replace('.',',')+'%'}</td>`;
       tb.appendChild(tr);
     });
     const tf=document.createElement('tr');tf.className='tfoot';
     const totalShifts=ADMINS_DEC.reduce((s,a)=>s+a.shifts,0);
-    tf.innerHTML=`<td colspan="2">ВСЕГО</td><td class="r">${fmt(totalAbon)}</td><td class="r">${fmt(totalTovar)}</td>
-      <td class="r">${fmt(totalAll)}</td><td class="r">${totalShifts}</td><td class="r">${fmt(Math.round(totalAll/totalShifts))}</td>
-      <td class="r">${totalNew}</td><td class="r">${fmt(totalNewR)}</td>`;
+    const totalBU=ADMINS_DEC.reduce((s,a)=>s+a.bu,0);
+    const totalBB=ADMINS_DEC.reduce((s,a)=>s+a.bb,0);
+    const totalVU=ADMINS_DEC.reduce((s,a)=>s+a.vu,0);
+    const totalVV=ADMINS_DEC.reduce((s,a)=>s+a.vv,0);
+    const totalFirst=ADMINS_DEC.reduce((s,a)=>s+a.firstQty,0);
+    const totalConv=totalNew>0?totalFirst/totalNew*100:0;
+    tf.innerHTML=`<td>ИТОГО</td><td class="r">${moneyExact(totalAbon)}</td><td class="r">${moneyExact(totalTovar)}</td>
+      <td class="r">${moneyExact(totalAll)}</td><td class="r">${totalShifts}</td>
+      <td class="r">${totalBU}</td><td class="r">${totalBB}</td><td class="r">${totalVU}</td><td class="r">${totalVV}</td>
+      <td class="r">${moneyExact(totalAll/totalShifts)}</td><td class="r">${totalNew}</td><td class="r">${totalFirst}</td>
+      <td class="r">${moneyExact(totalNewR)}</td><td class="r">${totalConv.toFixed(1).replace('.',',')}%</td>`;
     tb.appendChild(tf);
 
     new Chart(document.getElementById('chartDecAdmins'),{type:'bar',
