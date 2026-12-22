@@ -206,6 +206,21 @@ td.r{text-align:right;font-variant-numeric:tabular-nums}
 #month-dec .dec-admin-table tbody tr:nth-child(even) td:first-child{background:var(--bg)}
 #month-dec .dec-admin-table tbody .tfoot td:first-child{background:var(--peach)}
 @media(max-width:700px){#month-dec .dec-week-nav .vbtn{font-size:10px;padding:5px 9px}#month-dec .cards{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+#month-dec .dec-admin-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#month-dec .dec-admin-card-change{line-height:1.45;min-height:16px}
+#month-dec .dec-admin-kpis .card-sub{line-height:1.45}
+#month-dec .dec-admin-unified table{min-width:1160px}
+#month-dec .dec-admin-unified th,#month-dec .dec-admin-unified td{padding:10px 8px;vertical-align:top}
+#month-dec .dec-admin-unified .dec-fact{font-weight:600;display:block;font-variant-numeric:tabular-nums}
+#month-dec .dec-admin-unified .dec-compare-mini,#month-dec .dec-admin-unified .dec-extra{display:block;color:var(--muted);font-size:10px;line-height:1.45;margin-top:3px;font-weight:400}
+#month-dec .dec-admin-unified .dec-extra{white-space:nowrap;line-height:1.55}
+#month-dec .dec-admin-unified .dec-delta{display:block;font-size:11px;line-height:1.35;margin-top:2px}
+#month-dec .dec-rating-details{margin-top:14px;border-top:1px solid var(--light);padding-top:12px}
+#month-dec .dec-rating-details summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--g);padding:3px 0}
+#month-dec .dec-rating-details[open] summary{margin-bottom:12px}
+@media(max-width:860px){#month-dec .dec-admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){#month-dec .dec-admin-kpis{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1431,27 +1446,31 @@ td.r{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="sec" id="dec-sec-admins">
     <p class="eyebrow" id="dec-admin-heading">Администраторы · 14–20 декабря 2026</p>
-    <div class="cards">
-      <div class="card"><div class="card-lbl">Всего продаж</div><div class="card-val" id="da-total">—</div><div class="card-sub">по сводке администраторов</div></div>
-      <div class="card"><div class="card-lbl">Услуги</div><div class="card-val" id="da-abon">—</div></div>
-      <div class="card orange"><div class="card-lbl">Товары</div><div class="card-val orange" id="da-tovar">—</div></div>
-      <div class="card blue"><div class="card-lbl">Среднее в смену</div><div class="card-val blue" id="da-avg">—</div><div class="card-sub" id="da-shifts-sub">14 основных смен</div></div>
-      
-      <div class="card purple"><div class="card-lbl">Продажи First</div><div class="card-val purple" id="da-new">—</div><div class="card-sub" id="da-new-rub">—</div></div>
-      <div class="card orange"><div class="card-lbl">Ср. чек First</div><div class="card-val orange" id="da-new-avg">—</div><div class="card-sub">по сводке First</div></div>
+    <div class="panel-sub" id="dec-admin-kpi-period" style="margin-bottom:10px"></div>
+    <div class="cards dec-admin-kpis">
+      <div class="card "><div class="card-lbl">Всего продаж</div><div class="card-val " id="da-total">—</div><div class="card-sub dec-admin-card-change" id="da-total-change"></div></div>
+      <div class="card "><div class="card-lbl">Услуги</div><div class="card-val " id="da-abon">—</div><div class="card-sub dec-admin-card-change" id="da-abon-change"></div></div>
+      <div class="card orange"><div class="card-lbl">Товары</div><div class="card-val orange" id="da-tovar">—</div><div class="card-sub dec-admin-card-change" id="da-tovar-change"></div></div>
+      <div class="card blue"><div class="card-lbl">Среднее в смену</div><div class="card-val blue" id="da-avg">—</div><div class="card-sub dec-admin-card-change" id="da-avg-change"></div><div class="card-sub" id="da-shifts-sub">—</div></div>
+      <div class="card purple"><div class="card-lbl">Продажи FIRST</div><div class="card-val purple" id="da-new">—</div><div class="card-sub dec-admin-card-change" id="da-new-change"></div><div class="card-sub" id="da-new-rub">—</div><div class="card-sub" id="da-first-per-shift">—</div></div>
+      <div class="card "><div class="card-lbl">Новые гости</div><div class="card-val " id="da-guests">—</div><div class="card-sub dec-admin-card-change" id="da-guests-change"></div><div class="card-sub" id="da-guests-per-shift">—</div></div>
+      <div class="card purple"><div class="card-lbl">Конверсия FIRST / новые</div><div class="card-val purple" id="da-conv">—</div><div class="card-sub dec-admin-card-change" id="da-conv-change"></div></div>
+      <div class="card orange"><div class="card-lbl">Средний чек FIRST</div><div class="card-val orange" id="da-new-avg">—</div><div class="card-sub dec-admin-card-change" id="da-new-avg-change"></div></div>
     </div>
     <div class="cards" id="dec-leader-cards" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
       <div class="card purple"><div class="card-lbl">🏆 Лучший по эффективности</div><div class="card-val sm purple" id="da-leader">—</div><div class="card-sub" id="da-leader-val">—</div></div>
       <div class="card"><div class="card-lbl">👥 Лидер по продажам услуг</div><div class="card-val sm" id="da-leader-services">—</div><div class="card-sub" id="da-leader-services-val">—</div></div>
       <div class="card orange"><div class="card-lbl">🛍️ Лидер по продажам товаров</div><div class="card-val sm orange" id="da-leader-goods">—</div><div class="card-sub" id="da-leader-goods-val">—</div></div>
     </div>
-    <div class="panel" id="dec-rating-panel"><h3>Рейтинг эффективности</h3><div class="panel-sub">Баллы по трём взвешенным критериям · от 0 до 100</div><div class="twrap dec-admin-table"><table><thead><tr><th>Администратор</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">Конв.</th><th class="r">Конв. с поправкой</th><th class="r">FIRST ₽/смену</th><th class="r">Продажи (40)</th><th class="r">Конв. (40)</th><th class="r">FIRST (20)</th><th class="r">Баллы (100)</th></tr></thead><tbody id="dec-rating-body"></tbody></table></div><div id="dec-rating-note" class="panel-sub" style="margin-top:12px;margin-bottom:0"></div></div>
-    <div class="panel" id="dec-admin-compare"><h3>Сравнение с предыдущим периодом</h3><div class="twrap"><table><thead><tr><th>Показатель</th><th class="r" id="dec-admin-compare-prev">Предыдущий период</th><th class="r" id="dec-admin-compare-cur">Текущий период</th><th class="r">Динамика</th></tr></thead><tbody id="dec-admin-compare-body"></tbody></table></div><div class="panel-sub" id="dec-admin-compare-note" style="margin-top:10px;margin-bottom:0"></div></div><div class="panel"><h3>Детализация по каждому администратору</h3><div class="panel-sub">БУ — будни утро · БВ — будни вечер · ВУ — выходные утро · ВВ — выходные вечер</div>
-      <div class="twrap dec-admin-table"><table><thead><tr><th>Администратор</th><th class="r">Услуги ₽</th><th class="r">Товары ₽</th><th class="r">Всего ₽</th><th class="r">Смены</th><th class="r">БУ</th><th class="r">БВ</th><th class="r">ВУ</th><th class="r">ВВ</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">FIRST шт.</th><th class="r">FIRST ₽</th><th class="r">Конв.</th></tr></thead><tbody id="dAdminTable"></tbody></table></div>
-      <div id="dec-admin-note" class="panel-sub" style="margin-top:12px;margin-bottom:0"></div>
+    <div class="panel" id="dec-admin-main-panel"><h3>Администраторы · показатели и динамика</h3>
+      <div class="panel-sub" id="dec-admin-person-note" style="margin-bottom:10px"></div>
+      <div class="twrap dec-admin-table dec-admin-unified"><table><thead><tr><th>Администратор</th><th class="r">Услуги ₽</th><th class="r">Товары ₽</th><th class="r">Всего ₽</th><th class="r">Смены</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">FIRST шт.</th><th class="r">FIRST ₽</th><th class="r">Конв.</th><th class="r">Баллы / 100</th></tr></thead><tbody id="dAdminTable"></tbody></table></div>
+      <div class="panel-sub" style="margin-top:10px;margin-bottom:0">БУ — будни утро · БВ — будни вечер · ВУ — выходные утро · ВВ — выходные вечер</div>
+      <div id="dec-admin-note" class="panel-sub" style="margin-top:8px;margin-bottom:0"></div>
+    <details class="dec-rating-details" id="dec-rating-panel"><summary>Как рассчитан рейтинг эффективности</summary><div class="panel-sub">Баллы по трём взвешенным критериям · от 0 до 100</div><div class="twrap dec-admin-table"><table><thead><tr><th>Администратор</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">Конв.</th><th class="r">Конв. с поправкой</th><th class="r">FIRST ₽/смену</th><th class="r">Продажи (40)</th><th class="r">Конв. (40)</th><th class="r">FIRST (20)</th><th class="r">Баллы (100)</th></tr></thead><tbody id="dec-rating-body"></tbody></table></div><div id="dec-rating-note" class="panel-sub" style="margin-top:12px;margin-bottom:0"></div></details>
     </div>
-    <div class="panel"><h3>Динамика по каждому администратору</h3><div class="twrap dec-admin-table"><table><thead><tr><th>Администратор</th><th class="r" id="dec-ad-delta-abon">Услуги</th><th class="r" id="dec-ad-delta-goods">Товары</th><th class="r" id="dec-ad-delta-total">Всего</th><th class="r" id="dec-ad-delta-per-shift">₽/смену</th><th class="r" id="dec-ad-delta-new">Новые</th><th class="r" id="dec-ad-delta-first">FIRST шт.</th><th class="r" id="dec-ad-delta-rub">FIRST ₽</th><th class="r">Конв., п.п.</th></tr></thead><tbody id="dec-admin-person-delta"></tbody></table></div><div class="panel-sub" id="dec-admin-person-note" style="margin-top:10px;margin-bottom:0"></div></div><div class="panel"><h3>Услуги и товары по администраторам</h3><div class="panel-sub" id="dec-admin-period">14–20 декабря</div><div class="chart-h"><canvas id="chartDecAdmins"></canvas></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Услуги</div><div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Товары</div></div></div>
-    <div class="panel"><h3>Продажи новичкам — First 20%</h3><div class="panel-sub">по сводке администраторов · <span id="dec-newbies-period">14–20 декабря</span></div><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:260px;position:relative;height:270px"><canvas id="chartDecNewbies"></canvas></div><div id="dNewbiesLegend" style="flex:1;min-width:200px;font-size:12px;line-height:2.1;align-self:center"></div></div></div>
+    <div class="panel"><h3>Услуги и товары по администраторам</h3><div class="panel-sub" id="dec-admin-period">14–20 декабря</div><div class="chart-h"><canvas id="chartDecAdmins"></canvas></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Услуги</div><div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Товары</div></div></div>
+    <div class="panel"><h3>Продажи новичкам — First 20%</h3><div class="panel-sub">по сводке администраторов · <span id="dec-newbies-period">14–20 декабря</span></div><div class="chart-h" style="height:270px"><canvas id="chartDecNewbies"></canvas></div></div>
   </div>
   <div class="sec" id="dec-sec-control">
     <p class="eyebrow" id="dec-control-heading">Контроль данных 1С</p>
@@ -5106,42 +5125,7 @@ function renderDecComparison(d,n){
    document.getElementById('dec-cat-compare-body').innerHTML=categoryRows.map(r=>decComparisonRow(...r)).join('');
    decSet('dec-cat-compare-note','Мероприятия объединены в одну категорию для сопоставления; отдельные события — в детализации выше.');
  }
- // November only contains monthly admin aggregates; compare per shift and ratios, not monthly totals.
- const curPeople=d.people;
- const prevPeople=n===1?decNovPeople:p.people;
- const curSum=decAdminSums(curPeople),prevSum=decAdminSums(prevPeople);
- const admRows=[
-   ['Услуги',curSum.abon,prevSum.abon,sm],
-   ['Товары',curSum.tovar,prevSum.tovar,sm],
-   ['Всего продажи',curSum.total,prevSum.total,sm],
-   ['Смены',curSum.shifts,prevSum.shifts,sn],
-   ['Продажи на смену',decPer(curSum.total,curSum.shifts),decPer(prevSum.total,prevSum.shifts),sm],
-   ['Новые гости',curSum.newQty,prevSum.newQty,sn],
-   ['Новые на смену',decPer(curSum.newQty,curSum.shifts),decPer(prevSum.newQty,prevSum.shifts),sn],
-   ['FIRST, шт.',curSum.firstQty,prevSum.firstQty,sn],
-   ['FIRST на смену',decPer(curSum.firstQty,curSum.shifts),decPer(prevSum.firstQty,prevSum.shifts),sn],
-   ['FIRST ₽',curSum.newRub,prevSum.newRub,sm],
-   ['FIRST ₽ на смену',decPer(curSum.newRub,curSum.shifts),decPer(prevSum.newRub,prevSum.shifts),sm],
-   ['Средний чек FIRST',decPer(curSum.newRub,curSum.firstQty),decPer(prevSum.newRub,prevSum.firstQty),sm],
-   ['Конв. (FIRST / новые)',decRatio(curSum.firstQty,curSum.newQty),decRatio(prevSum.firstQty,prevSum.newQty),sp,true]
- ];
- const validAdmRows=n===1?admRows.filter(r=>r[0].includes('смену')||r[0].includes('Конв.')||r[0].includes('чек')):admRows;
- decSet('dec-admin-compare-prev',n===1?'Ноябрь (месяц)':label);
- decSet('dec-admin-compare-cur',decPeriod(n));
- document.getElementById('dec-admin-compare-body').innerHTML=validAdmRows.map(r=>decComparisonRow(...r)).join('');
- decSet('dec-admin-compare-note',n===1?'В ноябре доступен только месячный свод администраторов. Сравниваем выработку на смену, средний чек и отношение FIRST / новые, не месячную сумму с шестью днями.':'Показатели по сводкам администраторов; разное количество смен учитывается через выработку на смену. Конверсия — операционное отношение FIRST / новые.');
- const admOrder=['Аня Цибенко','Аня Лесная','Виктория Болдина','Яна Часовская','Мария Смирнова','Марина Дьячук','Настя Проценко'];
- const adminDiffRow=(a,b,footer=false)=>{
-   const td=(k,normalized=false)=>decCell(decTrend(decRelative(normalized?decPer(a[k],a.shifts):a[k],normalized?decPer(b[k],b.shifts):b[k])));
-   const convA=decRatio(a.firstQty,a.newQty),convB=decRatio(b.firstQty,b.newQty);
-   return '<tr'+(footer?' class="tfoot"':'')+'><td>'+a.name+'</td>'+td('abon',n===1)+td('tovar',n===1)+td('total',n===1)+(n===1?'':td('total',true))+td('newQty',n===1)+td('firstQty',n===1)+td('newRub',n===1)+decCell(decTrend(convA==null||convB==null?null:convA-convB,' п.п.'))+'</tr>';
- };
- for(const [id,norm] of [['abon','Услуги'],['goods','Товары'],['total','Всего'],['new','Новые'],['first','FIRST шт.'],['rub','FIRST ₽']]) decSet('dec-ad-delta-'+id,norm+(n===1?'/смену':''));
- document.getElementById('dec-ad-delta-per-shift').style.display=n===1?'none':'';
- // The total-sales column is already per shift in week 1; keep both columns structurally stable but show clearly.
- decSet('dec-ad-delta-per-shift','₽/смену');
- document.getElementById('dec-admin-person-delta').innerHTML=admOrder.map(name=>adminDiffRow(curPeople.find(a=>a.name===name),prevPeople.find(a=>a.name===name)||{name})).join('')+adminDiffRow({...curSum,name:'ИТОГО'},prevSum,true);
- decSet('dec-admin-person-note',(n===1?'К ноябрю: показатели на смену, конверсия в п.п.; абсолютные суммы разных периодов не сопоставляются.':'К '+label+': изменение по каждому администратору, включая выработку на смену.')+' — означает отсутствие базы или нулевой показатель в предыдущем периоде.');
+
 }
 
 function decSetPlan(mode){
@@ -5234,7 +5218,43 @@ function renderDecLeaders(people){
   }).join('');
   document.getElementById('dec-rating-body').innerHTML=body;
   decSet('dec-rating-note','40% — продажи на смену; 40% — скорректированное отношение FIRST / новые; 20% — FIRST ₽ на смену. Для малой выборки конверсия сглаживается пятью условными гостями со средним показателем команды'+(result.base!=null?' ('+decPercent(result.base*100)+')':'')+'. Каждый показатель нормируется относительно максимума среди участников недели. Итоговый балл от 0 до 100 относится только к выбранной неделе. Отношение FIRST / новые не когортная конверсия. Без смен, новых гостей или при несопоставимых данных общий балл не рассчитывается.');
+  return result;
 }
+
+function renderDecAdminOverview(d,n,people,sums,rating){
+  const monthly=n===1,previous=monthly?decNovPeople:(decPrev(n)?.people||[]),prevSums=decAdminSums(previous),baseline=monthly?'ноябрю (средние за смену)':'неделе '+(n-1)+' · '+decPrevLabel(n);
+  const fmt=decNumber,money=decMoney,percentage=decPercent;
+  const shortPrev=(v,formatter)=>v==null?'нет базы':'было '+formatter(v);
+  const change=(v,p,pp=false)=>decTrend(pp?(v==null||p==null?null:v-p):decRelative(v,p),pp?' п.п.':'%');
+  // All comparisons use the same underlying source and rules as the former tables.
+  const compared=(a,b,key,normalized=monthly)=>[normalized?decPer(a[key],a.shifts):a[key],normalized?decPer(b?.[key],b?.shifts):b?.[key]??null];
+  const mini=(v,p,formatter,pp=false,normalized=false)=>'<span class="dec-compare-mini">'+(normalized?'На смену: '+formatter(v)+' / '+formatter(p):shortPrev(p,formatter))+'</span><span class="dec-delta">'+change(v,p,pp)+'</span>';
+  const cardCompare=(id,v,p,formatter,pp=false,normalized=false)=>{document.getElementById(id).innerHTML=(normalized?'На смену: '+formatter(v)+' / '+formatter(p):shortPrev(p,formatter))+' · '+change(v,p,pp);};
+  const setMetric=(key,id,formatter)=>{decSet(id,formatter(sums[key]));cardCompare(id+'-change',...compared(sums,prevSums,key),formatter,false,monthly);};
+  const avg=(a,k='total')=>decPer(a?.[k],a?.shifts),check=a=>decPer(a?.newRub,a?.firstQty),conv=a=>decRatio(a?.firstQty,a?.newQty);
+  decSet('dec-admin-kpi-period','Сравнение с '+baseline+(monthly?' · абсолютные суммы не сравниваем':' · показатели по своду администраторов'));
+  for(const [key,id] of [['total','da-total'],['abon','da-abon'],['tovar','da-tovar']])setMetric(key,id,money);
+  decSet('da-avg',money(avg(sums)));cardCompare('da-avg-change',avg(sums),avg(prevSums),money);
+  document.getElementById('da-shifts-sub').innerHTML=sums.shifts+' основных смен'+(monthly?'':' · '+shortPrev(prevSums.shifts,fmt)+' · '+change(sums.shifts,prevSums.shifts));
+  decSet('da-new',sums.firstQty+' шт.');cardCompare('da-new-change',...compared(sums,prevSums,'firstQty'),fmt,false,monthly);
+  const firstComparison=compared(sums,prevSums,'newRub');document.getElementById('da-new-rub').innerHTML=money(sums.newRub)+' · '+(monthly?'на смену: '+money(firstComparison[0])+' / '+money(firstComparison[1]):shortPrev(firstComparison[1],money))+' · '+change(...firstComparison);
+  document.getElementById('da-first-per-shift').innerHTML=monthly?'':'На смену: '+fmt(avg(sums,'firstQty'))+' шт. · '+change(avg(sums,'firstQty'),avg(prevSums,'firstQty'))+' · '+money(avg(sums,'newRub'))+' · '+change(avg(sums,'newRub'),avg(prevSums,'newRub'));
+  if(!monthly)document.getElementById('da-first-per-shift').innerHTML+=' <span style="color:var(--muted)">(было '+fmt(avg(prevSums,'firstQty'))+' шт. / '+money(avg(prevSums,'newRub'))+')</span>';
+  setMetric('newQty','da-guests',fmt);document.getElementById('da-guests-per-shift').innerHTML=monthly?'':'На смену: '+fmt(avg(sums,'newQty'))+' · '+shortPrev(avg(prevSums,'newQty'),fmt)+' · '+change(avg(sums,'newQty'),avg(prevSums,'newQty'));
+  decSet('da-conv',percentage(conv(sums)));cardCompare('da-conv-change',conv(sums),conv(prevSums),percentage,true);
+  decSet('da-new-avg',money(check(sums)));cardCompare('da-new-avg-change',check(sums),check(prevSums),money);
+  const order=['Аня Цибенко','Аня Лесная','Виктория Болдина','Яна Часовская','Мария Смирнова','Марина Дьячук','Настя Проценко'];
+  const rows=(n===1||n===3)?order.map(name=>people.find(a=>a.name===name)).filter(Boolean):people;
+  const value=(v,formatter)=>'<span class="dec-fact">'+formatter(v)+'</span>';
+  const diffCell=(a,b,key,extra='')=>{const [current,prior]=compared(a,b,key);return decCell(value(a[key],fmt)+mini(current,prior,fmt,false,monthly)+extra);};
+  const shiftCell=(a,b)=>decCell(value(a.shifts,fmt)+(monthly?'':mini(a.shifts,b?.shifts,fmt))+'<span class="dec-extra">БУ '+a.bu+' · БВ '+a.bb+'<br>ВУ '+a.vu+' · ВВ '+a.vv+'</span>');
+  const rateCell=(a,b,footer)=>{const v=conv(a),p=conv(b);const color=(n===1||n===3)&&!footer&&v!=null?(v>=50?'#18784e':v<(n===1?25:20)?'#cf4845':''):'';return '<td class="r">'+(color?'<span class="dec-fact" style="color:'+color+'">'+percentage(v)+'</span>':value(v,percentage))+mini(v,p,percentage,true)+'</td>';};
+  const scoreCell=(a,footer)=>{if(footer)return decCell('—');const r=rating.rows.find(x=>x.name===a.name);const score=r?.score;const reason=score==null?(r?.perShift==null?'Нет смен':r?.newQty<=0?'Нет новых':'Требуется сверка'):'';return decCell(value(score,v=>v==null?'—':Number(v).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1}))+((rating.leaders.some(x=>x.name===a.name))?'<span class="dec-extra">🏆</span>':reason?'<span class="dec-extra">'+reason+'</span>':''));};
+  const row=(a,b,footer=false)=>'<tr'+(footer?' class="tfoot"':'')+'><td style="white-space:nowrap;font-weight:500">'+(footer?'ИТОГО':a.name)+'</td>'+diffCell(a,b,'abon')+diffCell(a,b,'tovar')+diffCell(a,b,'total')+shiftCell(a,b)+decCell(value(avg(a),fmt)+mini(avg(a),avg(b),fmt))+diffCell(a,b,'newQty')+diffCell(a,b,'firstQty')+diffCell(a,b,'newRub','<span class="dec-extra">Ср. чек '+money(check(a))+'</span>')+rateCell(a,b,footer)+scoreCell(a,footer)+'</tr>';
+  document.getElementById('dAdminTable').innerHTML=rows.map(a=>row(a,previous.find(b=>b.name===a.name))).join('')+row(sums,prevSums,true);
+  decSet('dec-admin-person-note',monthly?'Основное число — факт 1–6 декабря. «На смену: факт / ноябрь» — сопоставимые средние, динамика в процентах. Конверсия — разница в п.п.; абсолютные суммы с ноябрём не сравниваем.':'Факт выбранной недели · «было» — '+decPrevLabel(n)+' · изменение в процентах. Конверсия — изменение в процентных пунктах.');
+}
+
 
 function renderDec(){
   const d=DEC_WEEK_DATA[decWeekSelected];
@@ -5268,15 +5288,9 @@ function renderDec(){
   }
   const people=[...d.people].sort((a,b)=>b.total-a.total);
   const sums=Object.fromEntries(['abon','tovar','total','shifts','bu','bb','vu','vv','newQty','firstQty','newRub'].map(k=>[k,people.reduce((s,p)=>s+p[k],0)]));
-  decSet('da-shifts-sub',sums.shifts+' основных смен');decSet('da-total',decMoney(sums.total));decSet('da-abon',decMoney(sums.abon));decSet('da-tovar',decMoney(sums.tovar));decSet('da-avg',decMoney(sums.total/sums.shifts));renderDecLeaders(people);decSet('da-new',sums.firstQty+' шт.');decSet('da-new-rub',decMoney(sums.newRub));decSet('da-new-avg',decMoney(sums.newRub/sums.firstQty));
-  const decAdminOrder=['Аня Цибенко','Аня Лесная','Виктория Болдина','Яна Часовская','Мария Смирнова','Марина Дьячук','Настя Проценко'];
-  const decAdminRows=(w1||w3)?decAdminOrder.map(n=>people.find(a=>a.name===n)):people;
-  const convCell=(a,footer)=>{const v=a.newQty?a.firstQty/a.newQty*100:null;const color=(w1||w3)&&!footer&&v!=null?(v>=50?'#18784e':v<(w1?25:20)?'#cf4845':''):'';return '<td class="r"'+(color?' style="color:'+color+'"':'')+'>'+decPercent(v)+'</td>';};
-  const personRow=(a,label,footer=false)=>'<tr'+(footer?' class="tfoot"':'')+'><td style="white-space:nowrap;font-weight:500">'+label+'</td>'+decCell(decNumber(a.abon))+decCell(decNumber(a.tovar))+decCell('<b>'+decNumber(a.total)+'</b>')+decCell(a.shifts)+decCell(a.bu)+decCell(a.bb)+decCell(a.vu)+decCell(a.vv)+decCell(decNumber(a.shifts?a.total/a.shifts:null))+decCell(a.newQty)+decCell(a.firstQty)+decCell(decNumber(a.newRub))+convCell(a,footer)+'</tr>';
-  document.getElementById('dAdminTable').innerHTML=decAdminRows.map(a=>personRow(a,a.name)).join('')+personRow(sums,'ИТОГО',true);
+  const rating=renderDecLeaders(people);
+  renderDecAdminOverview(d,decWeekSelected,people,sums,rating);
   decSet('dec-admin-note',w1?'Сводка 1–6 декабря: 12 основных смен. Продажи и смены сверены с 1С и графиком. Новые гости — 74 по вашей сводке и 62 по выгрузке посещений (разница 12); расчёт конв. в таблице по своду (8 / 74 = 10,8%). FIRST / новые не когортная конверсия.':w3?'Основная таблица — по итоговой сводке администраторов от 21 декабря. 14 основных смен (только 1-й администратор). 53 первых посещения распределены по времени и графику. Конв. — FIRST шт. / новые на смене, не когортная конверсия. First: 194 040 ₽ у администраторов; отдельный возврат 11 000 ₽ по продавцу вне таблицы → 183 040 ₽ нетто студии. Услуги и товары взяты из отдельных отчётов по администраторам; сверка с общими выгрузками — во вкладке «Контроль данных 1С».':'Сверка: 88 новых гостей по сводке администраторов и 87 первых посещений в общей сводке — разные источники; сопоставление не подтверждено. Товары: расхождение с 1С — 1 590 ₽. First / новые — арифметическое отношение, не когортная конверсия.');
-  const buyers=people.filter(a=>a.firstQty>0).sort((a,b)=>b.newRub-a.newRub);
-  document.getElementById('dNewbiesLegend').innerHTML=buyers.map(a=>'<div><b>'+a.name+'</b> · '+a.firstQty+' шт. · '+decMoney(a.newRub)+' · ср. чек '+decMoney(a.newRub/a.firstQty)+'</div>').join('')+'<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--light);font-weight:600">Итого: '+sums.firstQty+' шт. · '+decMoney(sums.newRub)+' · ср. чек '+decMoney(sums.newRub/sums.firstQty)+'</div>'+(w3?'<div style="font-size:11px;color:var(--muted)">Возврат −11 000 ₽ учтён в общем отчёте студии, не в продажах администраторов.</div>':'');
   decDisplay('dec-reconcile',w1||w3);decDisplay('dec-reconcile-unavailable',!w1&&!w3);
   if(w1||w3){
     decSet('dec-reconcile-goods-head','Товары · полная');
@@ -5327,7 +5341,7 @@ function renderDecVisibleCharts(){
       {label:'Товары',data:people.map(a=>a.tovar),backgroundColor:O,borderRadius:4,stack:'s'}
     ]},options:decChartOptions({indexAxis:'y',plugins:tipMoney,scales:{x:{stacked:true,beginAtZero:true,grid:decGrid,ticks:decCurrencyTicks},y:{stacked:true,grid:{display:false}}}})});
     const buyers=people.filter(a=>a.firstQty>0).sort((a,b)=>b.newRub-a.newRub);
-    decChart('chartDecNewbies',{type:'bar',data:{labels:buyers.map(a=>a.name),datasets:[{label:'First ₽',data:buyers.map(a=>a.newRub),backgroundColor:[G,B,PU,O,SAGE,'#c8956a','#829269'],borderRadius:5}]},options:decChartOptions({indexAxis:'y',plugins:tipMoney,scales:{x:{beginAtZero:true,grid:decGrid,ticks:decCurrencyTicks},y:{grid:{display:false}}}})});
+    decChart('chartDecNewbies',{type:'bar',data:{labels:buyers.map(a=>a.name),datasets:[{label:'First ₽',data:buyers.map(a=>a.newRub),backgroundColor:[G,B,PU,O,SAGE,'#c8956a','#829269'],borderRadius:5}]},options:decChartOptions({indexAxis:'y',plugins:{...tipMoney,tooltip:{callbacks:{label:c=>['FIRST: '+decMoney(c.raw), 'Продано: '+buyers[c.dataIndex].firstQty+' шт.', 'Средний чек: '+decMoney(decPer(c.raw,buyers[c.dataIndex].firstQty))]}}},scales:{x:{beginAtZero:true,grid:decGrid,ticks:decCurrencyTicks},y:{grid:{display:false}}}})});
   }
 }
 
