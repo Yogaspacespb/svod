@@ -186,13 +186,34 @@ td.r{text-align:right;font-variant-numeric:tabular-nums}
 .deco{position:fixed;border-radius:50%;border:1px solid rgba(92,105,55,.07);pointer-events:none;z-index:0}
 .d1{width:700px;height:700px;top:-300px;right:-200px}.d2{width:500px;height:220px;bottom:100px;left:-150px;transform:rotate(-15deg)}
 </style>
+
+<style>
+#month-dec .dec-meta{font-size:12px;color:var(--muted);margin:0 0 22px}
+#month-dec.dec-no-data .sec{display:none!important}
+#month-dec .dec-plan-toggle{display:flex;gap:5px;margin:0 0 9px}
+#month-dec .dec-plan-toggle .vbtn{padding:3px 8px;font-size:10px}
+#month-dec .dec-progress{background:var(--light);height:5px;border-radius:8px;overflow:hidden;margin:6px 0}
+#month-dec .dec-progress span{display:block;background:var(--pu);height:100%;border-radius:8px}
+#month-dec .dec-selected-row{background:#f1f3eb}
+#month-dec .dec-time-empty{height:170px;display:flex;flex-direction:column;justify-content:center;text-align:center;border:1px solid var(--light);border-radius:8px;position:relative;font-size:12px;color:var(--muted);padding:10px 20px 34px}
+#month-dec .dec-day-axis{display:flex;justify-content:space-between;position:absolute;left:15px;right:15px;bottom:12px;color:var(--g);font-size:11px}
+#month-dec .dec-null{padding:24px 12px;color:var(--muted);font-size:13px;text-align:center}
+#month-dec .dec-admin-table table{min-width:1020px;font-size:12px}
+#month-dec .dec-admin-table th,#month-dec .dec-admin-table td{padding:10px 7px;white-space:nowrap}
+#month-dec .dec-admin-table th:first-child,#month-dec .dec-admin-table td:first-child{position:sticky;left:0;z-index:2;background:inherit}
+#month-dec .dec-admin-table thead th:first-child{background:var(--g)}
+#month-dec .dec-admin-table tbody td:first-child{background:#fff}
+#month-dec .dec-admin-table tbody tr:nth-child(even) td:first-child{background:var(--bg)}
+#month-dec .dec-admin-table tbody .tfoot td:first-child{background:var(--peach)}
+@media(max-width:700px){#month-dec .dec-week-nav .vbtn{font-size:10px;padding:5px 9px}#month-dec .cards{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+</style>
 </head>
 <body>
 <div class="deco d1"></div><div class="deco d2"></div>
 <header class="hd">
 <div class="hd-logo">
 <svg fill="none" viewbox="0 0 30 30"><ellipse cx="15" cy="15" rx="9.5" ry="9.5" stroke="#fdf6f0" stroke-width="1.1"></ellipse><ellipse cx="15" cy="15" rx="13.5" ry="5.5" stroke="#fdf6f0" stroke-width="1.1" transform="rotate(-24 15 15)"></ellipse></svg>
-<div><div class="hd-name">Yoga Space · Чернышевская</div><div class="hd-sub">обновлено 14 дек 2026</div></div>
+<div><div class="hd-name">Yoga Space · Чернышевская</div><div class="hd-sub">предпросмотр · данные 20 дек 2026</div></div>
 </div>
 <div class="hd-badge" id="hd-badge">2026</div>
 </header>
@@ -205,14 +226,15 @@ td.r{text-align:right;font-variant-numeric:tabular-nums}
 <button class="mbtn" onclick="showMonth('aug',this)">Август</button>
 <button class="mbtn" onclick="showMonth('sep',this)">Сентябрь</button>
 <button class="mbtn" onclick="showMonth('oct',this)">Октябрь</button>
-<button class="mbtn active" onclick="showMonth('nov',this)">Ноябрь</button>
-<button class="mbtn empty" onclick="showMonth('dec',this)">Декабрь</button>
+<button class="mbtn" onclick="showMonth('nov',this)">Ноябрь</button>
+<button class="mbtn active" onclick="showMonth('dec',this)">Декабрь</button>
 </nav>
 <!-- [FIX 9] Объединили "Продажи" и "По категориям" → "Продажи" -->
 <nav class="snav">
-<button class="sbtn active" onclick="showSection('sales',this)">Продажи</button>
-<button class="sbtn" onclick="showSection('visits',this)">Посещения и конверсия</button>
-<button class="sbtn" onclick="showSection('admins',this)">Администраторы</button>
+<button class="sbtn active" data-section="sales" onclick="showSection('sales',this)">Продажи</button>
+<button class="sbtn" data-section="visits" onclick="showSection('visits',this)">Посещения и конверсия</button>
+<button class="sbtn" data-section="admins" onclick="showSection('admins',this)">Администраторы</button>
+<button class="sbtn" id="dec-control-tab" data-section="control" onclick="showSection('control',this)">Контроль данных 1С</button>
 </nav>
 <div class="main">
 <!-- ════ МАРТ ════ -->
@@ -1218,7 +1240,7 @@ td.r{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 </div>
 </div><!-- /month-oct -->
-<div class="mpane active" id="month-nov">
+<div class="mpane" id="month-nov">
 <!-- ОКТЯБРЬ · Продажи (объединены) -->
 <div class="sec active" id="nov-sec-sales">
 <p class="eyebrow">Продажи · 1–30 ноября 2026</p>
@@ -1354,172 +1376,88 @@ td.r{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 </div>
 </div><!-- /month-nov -->
-<div class="mpane" id="month-dec">
-<div class="dec-week-nav" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:12px 0;border-bottom:1px solid var(--light)">
-<span style="font-size:11px;color:var(--muted);align-self:center;margin-right:4px">Недели декабря</span>
-<button class="vbtn" id="dec-week-btn-1" onclick="showDecWeek(1,this)">Неделя 1</button>
-<button class="vbtn active" id="dec-week-btn-2" onclick="showDecWeek(2,this)">Неделя 2</button>
-<button class="vbtn" id="dec-week-btn-3" onclick="showDecWeek(3,this)">Неделя 3</button>
-<button class="vbtn" id="dec-week-btn-4" onclick="showDecWeek(4,this)">Неделя 4</button>
-</div>
-<div id="dec-week-pane-1" style="display:none;margin-bottom:18px"><div class="panel"><h3>Неделя 1</h3><div class="panel-sub">Данные за этот период пока не загружены.</div></div></div>
-<div id="dec-week-pane-2" style="display:block;margin-bottom:18px"><div class="panel" style="margin-bottom:0">
-<h3>Неделя 2 · 7–13 декабря 2026</h3><div class="panel-sub">Данные по полученным недельным источникам · Чернышевская</div>
-<div class="cards">
-<div class="card"><div class="card-lbl">Продажи 1С</div><div class="card-val">832 105 ₽</div><div class="card-sub">услуги + товары · неполный месяц</div></div>
-<div class="card blue"><div class="card-lbl">Посещения</div><div class="card-val blue">789</div><div class="card-sub">фактические</div></div>
-<div class="card blue"><div class="card-lbl">Первые посещения</div><div class="card-val blue">87</div><div class="card-sub">72 пробных + 15 «приведи друга»</div></div>
-<div class="card purple"><div class="card-lbl">Продажи First</div><div class="card-val purple">27</div><div class="card-sub">179 760 ₽ после скидки</div></div>
-</div>
-<div class="twrap" style="margin-top:14px"><table><thead><tr><th>Показатель</th><th class="r">Результат</th></tr></thead><tbody>
-<tr><td>Услуги 1С</td><td class="r">713 555,25 ₽</td></tr><tr><td>Товары 1С</td><td class="r">118 549,75 ₽</td></tr>
-<tr><td>Продажи администраторов</td><td class="r">498 287,75 ₽</td></tr><tr><td>Новые гости по сводке администраторов</td><td class="r">88</td></tr><tr><td>Основные смены</td><td class="r">14</td></tr>
-</tbody></table></div>
-<p class="panel-sub" style="margin-top:12px">Конверсия пробного в первую покупку отдельно не рассчитывается: нужна утвержденная когортная база отчета «Конверсия пробных». Персональная конверсия администраторов приведена ниже.</p>
-<p class="panel-sub" style="margin-top:8px;color:#a35b36">Сверка: товары по сводке администраторов — 116 959,75 ₽, по 1С — 118 549,75 ₽. Разница 1 590 ₽ требует проверки; источники не корректировались.</p>
-</div></div>
-<div id="dec-week-pane-3" style="display:none;margin-bottom:18px"><div class="panel"><h3>Неделя 3</h3><div class="panel-sub">Данные за этот период пока не загружены.</div></div></div>
-<div id="dec-week-pane-4" style="display:none;margin-bottom:18px"><div class="panel"><h3>Неделя 4</h3><div class="panel-sub">Данные за этот период пока не загружены.</div></div></div>
-<!-- ОКТЯБРЬ · Продажи (объединены) -->
-<div class="sec active" id="dec-sec-sales">
-<p class="eyebrow">Продажи · декабрь 2026</p>
-<div class="cards">
-<div class="card"><div class="card-lbl">Итого за период</div><div class="card-val" id="ds-total">—</div><div class="card-sub">услуги + товары</div></div>
-<div class="card"><div class="card-lbl">Услуги</div><div class="card-val" id="ds-abon">—</div><div class="card-sub">абонементы студии</div></div>
-<div class="card orange"><div class="card-lbl">Товары</div><div class="card-val orange" id="ds-tovar">—</div><div class="card-sub">розничные продажи</div></div>
-<div class="card purple"><div class="card-lbl">План на месяц</div><div class="card-val purple" id="ds-plan">—</div><div class="card-sub">нет данных</div></div>
-</div>
-<div class="panel">
-<h3>Продажи по неделям</h3><div class="panel-sub">услуги и товары · декабрь 2026</div>
-<div class="chart-h"><canvas id="chartDecWeekly"></canvas></div>
-<div class="legend">
-<div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Услуги</div>
-<div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Товары</div>
-<div class="leg"><div class="leg-dot" style="background:var(--pu);height:3px;border-radius:0;border-top:2px dashed var(--pu)"></div>План</div>
-</div>
-</div>
-<div class="panel">
-<h3>Детализация по неделям</h3><div class="panel-sub"></div>
-<div class="twrap"><table>
-<thead><tr><th>Неделя</th><th class="r">Услуги</th><th class="r">Товары</th><th class="r">Итого</th><th class="r">% плана нед.</th><th class="r">Накоплено</th><th class="r">Посещения</th></tr></thead>
-<tbody id="dWeekTable"></tbody>
-</table></div>
-</div>
-<div class="chart-row">
-<div class="panel" style="margin-bottom:0">
-<h3>Услуги по времени</h3><div class="panel-sub">утро · вечер · выходные · тыс ₽</div>
-<div class="chart-h sm"><canvas id="chartDecAbonCats"></canvas></div>
-<div class="legend" style="margin-top:8px">
-<div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Выходные</div>
-<div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Вечер</div>
-<div class="leg"><div class="leg-dot" style="background:var(--b)"></div>Утро</div>
-</div>
-</div>
-<div class="panel" style="margin-bottom:0">
-<h3>Товары по времени</h3><div class="panel-sub">утро · вечер · выходные · тыс ₽</div>
-<div class="chart-h sm"><canvas id="chartDecTovarCats"></canvas></div>
-</div>
-</div>
-<div class="panel">
-<h3>Детализация по категориям</h3><div class="panel-sub">услуги и товары по выгрузкам 1С · Fitmost в еженедельные сводки не входит</div>
-<div class="twrap"><table id="dCatsTable">
-<thead><tr>
-<th>Категория</th>
-<th class="r" style="background:#4a5429">Итого декабрь</th>
-</tr></thead>
-<tbody id="dCatsTableBody"></tbody>
-</table></div>
-</div>
-</div>
-<!-- ОКТЯБРЬ · Посещения и конверсия -->
-<div class="sec" id="dec-sec-visits">
-<p class="eyebrow">Посещения и конверсия · декабрь 2026</p>
-<div class="cards">
-<div class="card blue"><div class="card-lbl">Всего посещений</div><div class="card-val blue" id="dv-total">—</div><div class="card-sub">итого за декабрь</div></div>
-<div class="card blue"><div class="card-lbl">Первых за декабрь</div><div class="card-val blue" id="dv-first-month">—</div><div class="card-sub">пробные + приведи друга</div></div>
-<div class="card purple"><div class="card-lbl">Продано First</div><div class="card-val purple" id="dv-first-sold">—</div><div class="card-sub">всего за декабрь</div></div>
-<div class="card"><div class="card-lbl">Конверсия First</div><div class="card-val" id="dv-conv">—</div><div class="card-sub">от первых посещений</div></div>
-</div>
-<div class="panel" id="visitsPanelDec">
-<h3>Посещения — детализация</h3>
-<div class="chart-h" id="visitChartWrapDec"><canvas id="chartDecVisits"></canvas></div>
-<div class="legend" id="visitLegendDec">
-<div class="leg"><div class="leg-dot" style="background:var(--b)"></div>Посещения</div>
-<div class="leg"><div class="leg-dot" style="background:var(--g);border-radius:50%"></div>Первые посещения (линия)</div>
-</div>
-</div>
-<div class="panel">
-<h3>Детализация по неделям</h3><div class="panel-sub"></div>
-<div class="twrap"><table>
-<thead><tr><th>Неделя</th><th class="r">Всего</th><th class="r">Динамика</th><th class="r">Первые посещения</th><th class="r">%</th></tr></thead>
-<tbody id="dVisitTable"></tbody>
-</table></div>
-</div>
-<div class="panel">
-<h3>Первые посещения · Пробное vs Приведи друга</h3><div class="panel-sub">по неделям, шт.</div>
-<div class="chart-h sm"><canvas id="chartDecFirstSplit"></canvas></div>
-<div class="legend">
-<div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Пробное занятие</div>
-<div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Приведи друга</div>
-</div>
-</div>
-<div class="panel">
-<h3>Первые посещения и покупки First</h3><div class="panel-sub">по неделям</div>
-<div class="chart-h"><canvas id="chartDecTrialWeeks"></canvas></div>
-<div class="legend">
-<div class="leg"><div class="leg-dot" style="background:var(--pu)"></div>Первые посещения</div>
-<div class="leg"><div class="leg-dot" style="background:var(--o);height:3px;border-radius:0;width:16px"></div>% конверсии</div>
-</div>
-</div>
-<div class="panel">
-<h3>Покупки после пробного · разрез по абонементам</h3><div class="panel-sub">детальный разбор когорты — данные пока не загружены</div>
-<div style="position:relative;height:360px;width:100%"><canvas id="chartDecTrialPie2"></canvas></div>
-<div id="dTrialPieLegend2" style="display:none"></div>
-</div>
-<canvas id="chartDecTrialPie" style="display:none"></canvas>
-<div id="dTrialPieLegend" style="display:none"></div>
-</div>
-<div class="sec" id="dec-sec-trial" style="display:none!important">
-<div id="dtr-trial" style="display:none"></div>
-<div id="dtr-conv" style="display:none"></div>
-<div id="dtr-avg" style="display:none"></div>
-<div id="dtr-total-conv" style="display:none"></div>
-</div>
-<!-- ОКТЯБРЬ · Администраторы -->
-<div class="sec" id="dec-sec-admins">
-<p class="eyebrow">Администраторы · декабрь 2026</p>
-<div class="cards">
-<div class="card"><div class="card-lbl">Всего продаж</div><div class="card-val" id="da-total">—</div><div class="card-sub">декабрь</div></div>
-<div class="card"><div class="card-lbl">Услуги</div><div class="card-val" id="da-abon">—</div><div class="card-sub">абонементы</div></div>
-<div class="card orange"><div class="card-lbl">Товары</div><div class="card-val orange" id="da-tovar">—</div><div class="card-sub">розничные</div></div>
-<div class="card blue"><div class="card-lbl">Среднее в смену</div><div class="card-val blue" id="da-avg">—</div><div class="card-sub">все смены</div></div>
-<div class="card"><div class="card-lbl">Лидер</div><div class="card-val sm" id="da-leader">—</div><div class="card-sub" id="da-leader-val">—</div></div>
-<div class="card purple"><div class="card-lbl">Продажи First</div><div class="card-val purple" id="da-new">—</div><div class="card-sub" id="da-new-rub">—</div></div>
-<div class="card orange"><div class="card-lbl">Ср. чек новичка</div><div class="card-val orange" id="da-new-avg">—</div><div class="card-sub">First 20%</div></div>
-</div>
-<div class="panel">
-<h3>Детализация</h3><div class="panel-sub"></div>
-<div class="twrap"><table>
-<thead><tr><th>Администратор</th><th class="r">Услуги</th><th class="r">Товары</th><th class="r">Всего</th><th class="r">Смены</th><th class="r">БУ</th><th class="r">ББ</th><th class="r">ВУ</th><th class="r">ВВ</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">First</th><th class="r">First ₽</th><th class="r">Конв.</th></tr></thead>
-<tbody id="dAdminTable"></tbody>
-</table></div>
-</div>
-<div class="panel">
-<h3>Услуги и товары по администраторам</h3><div class="panel-sub">декабрь</div>
-<div class="chart-h"><canvas id="chartDecAdmins"></canvas></div>
-<div class="legend">
-<div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Услуги</div>
-<div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Товары</div>
-</div>
-</div>
-<div class="panel">
-<h3>Продажи новичкам — First 20% · декабрь</h3><div class="panel-sub"></div>
-<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
-<div style="flex:1;min-width:260px;position:relative;height:200px"><canvas id="chartDecNewbies"></canvas></div>
-<div id="dNewbiesLegend" style="flex:1;min-width:200px;font-size:12px;line-height:2.1;align-self:center"></div>
-</div>
-</div>
-</div>
+<div class="mpane active" id="month-dec">
+  <div class="dec-week-nav" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:12px 0;border-bottom:1px solid var(--light)">
+    <span style="font-size:11px;color:var(--muted);align-self:center;margin-right:4px">Недели декабря</span>
+    <button class="vbtn active" id="dec-week-btn-1" onclick="showDecWeek(1,this)">Неделя 1 · 1–6</button>
+    <button class="vbtn" id="dec-week-btn-2" onclick="showDecWeek(2,this)">Неделя 2 · 7–13</button>
+    <button class="vbtn" id="dec-week-btn-3" onclick="showDecWeek(3,this)">Неделя 3 · 14–20</button>
+    <button class="vbtn" id="dec-week-btn-4" onclick="showDecWeek(4,this)">Неделя 4 · 21–27</button>
+  </div>
+  <div id="dec-partial-banner" style="display:none"></div><div id="dec-preview-meta" class="dec-meta">1–6 декабря 2026 · 1С и свод администраторов</div>
+  <div id="dec-empty-week" class="panel" style="display:none"><h3 id="dec-empty-title">Данные не загружены</h3><div id="dec-empty-description" class="panel-sub">Для этого периода нет исходных данных.</div></div>
+  <div class="sec active" id="dec-sec-sales">
+    <p class="eyebrow" id="dec-sales-heading">Продажи · 14–20 декабря 2026</p>
+    <div class="cards">
+      <div class="card"><div class="card-lbl">Итого за неделю</div><div class="card-val" id="ds-total">—</div><div class="card-sub" id="ds-total-sub">услуги + товары</div></div>
+      <div class="card"><div class="card-lbl">Услуги</div><div class="card-val" id="ds-abon">—</div><div class="card-sub">продажи услуг 1С</div></div>
+      <div class="card orange"><div class="card-lbl">Товары</div><div class="card-val orange" id="ds-tovar">—</div><div class="card-sub" id="ds-goods-sub">розничные продажи</div></div>
+      <div class="card purple" style="min-width:0"><div class="card-lbl" id="dec-plan-label">План на неделю</div>
+        <div class="dec-plan-toggle" aria-label="Период плана"><button class="vbtn active" id="dec-plan-week" onclick="decSetPlan('week')">Неделя</button><button class="vbtn" id="dec-plan-month" onclick="decSetPlan('month')">Месяц</button></div>
+        <div class="card-val purple" id="ds-plan">—</div><div class="card-sub" id="dec-plan-fact"></div><div class="dec-progress"><span id="dec-plan-progress"></span></div><div class="card-sub" id="dec-plan-delta" style="font-weight:600;color:#a35b36"></div>
+      </div>
+    </div>
+    <div class="panel" id="dec-sales-compare"><h3>Сравнение с предыдущим периодом</h3><div class="twrap"><table><thead><tr><th>Показатель</th><th class="r" id="dec-sales-compare-prev">Предыдущий период</th><th class="r" id="dec-sales-compare-cur">Текущий период</th><th class="r">Динамика</th></tr></thead><tbody id="dec-sales-compare-body"></tbody></table></div><div class="panel-sub" id="dec-sales-compare-note" style="margin-top:10px;margin-bottom:0"></div></div><div class="panel">
+      <h3>Продажи по неделям</h3><div class="panel-sub">услуги и товары · декабрь 2026 · загружены недели 1–3</div>
+      <div class="chart-h"><canvas id="chartDecWeekly" aria-label="Продажи и недельный план"></canvas></div>
+      <div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Услуги</div><div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Товары</div><div class="leg"><div class="leg-dot" style="background:transparent;height:3px;border-radius:0;width:18px;border-top:2px dashed var(--pu)"></div>План недели · 1 млн ₽</div></div>
+    </div>
+    <div class="panel">
+      <h3>Детализация по неделям</h3><div class="panel-sub">план / 4 · пустые периоды не включены в факт</div>
+      <div class="twrap"><table><thead><tr><th>Неделя</th><th class="r">Услуги</th><th class="r">Товары</th><th class="r">Итого</th><th class="r">План</th><th class="r">% плана</th><th class="r">Отклонение</th><th class="r">Динамика выручки</th><th class="r">Посещения</th></tr></thead><tbody id="dWeekTable"></tbody></table></div>
+    </div>
+    <div class="chart-row">
+      <div class="panel" style="margin-bottom:0"><h3>Услуги по дням и времени</h3><div class="panel-sub">Пн–Вс · утро до 12:00 / день до 17:00 / вечер с 17:00</div><div id="dec-time-Services" class="chart-h sm"><canvas id="chartDecDailyServices"></canvas></div><div id="dec-time-empty-Services" class="dec-time-empty" style="display:none"><div>Нет исходной разбивки по дням и часам</div><div class="dec-day-axis">Пн<span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--b)"></div>Утро</div><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>День</div><div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Вечер</div></div></div>
+      <div class="panel" style="margin-bottom:0"><h3 id="dec-goods-chart-title">Товары по дням и времени</h3><div class="panel-sub">Пн–Вс · утро до 12:00 / день до 17:00 / вечер с 17:00</div><div id="dec-time-Goods" class="chart-h sm"><canvas id="chartDecDailyGoods"></canvas></div><div id="dec-time-empty-Goods" class="dec-time-empty" style="display:none"><div>Нет исходной разбивки по дням и часам</div><div class="dec-day-axis">Пн<span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--b)"></div>Утро</div><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>День</div><div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Вечер</div></div></div>
+    </div>
+    <div class="panel"><h3>Детализация по категориям</h3><div class="panel-sub"><span id="dec-cats-period">14–20 декабря</span> · услуги и товары по выгрузкам 1С</div><div class="twrap"><table><thead><tr><th>Категория</th><th class="r">Итого за неделю</th></tr></thead><tbody id="dCatsTableBody"></tbody></table></div><div id="dec-cats-note" class="panel-sub" style="margin-top:10px;margin-bottom:0"></div></div><div class="panel" id="dec-cat-compare"><h3>Динамика по категориям</h3><div class="twrap"><table><thead><tr><th>Показатель</th><th class="r" id="dec-cat-compare-prev">Предыдущий период</th><th class="r" id="dec-cat-compare-cur">Текущий период</th><th class="r">Динамика</th></tr></thead><tbody id="dec-cat-compare-body"></tbody></table></div><div class="panel-sub" id="dec-cat-compare-note" style="margin-top:10px;margin-bottom:0"></div></div><div id="dec-detail-panel" class="panel"><h3>Продажи по номенклатуре</h3><div class="panel-sub">Количество из 1С · оплата с учётом возвратов</div><div class="twrap"><table><thead><tr><th>Категория</th><th>Номенклатура услуг</th><th class="r">Количество</th><th class="r">Сумма</th></tr></thead><tbody id="dec-detail-body"></tbody></table></div></div>
+  </div>
+  <div class="sec" id="dec-sec-visits">
+    <p class="eyebrow" id="dec-visits-heading">Посещения и конверсия · 14–20 декабря 2026</p>
+    <div class="cards">
+      <div class="card blue"><div class="card-lbl">Всего посещений</div><div class="card-val blue" id="dv-total">—</div><div class="card-sub">фактические визиты</div></div>
+      <div class="card blue"><div class="card-lbl">Первые посещения</div><div class="card-val blue" id="dv-first-month">—</div><div class="card-sub" id="dv-first-split">—</div></div>
+      <div class="card purple"><div class="card-lbl">Продано First</div><div class="card-val purple" id="dv-first-sold">—</div><div class="card-sub" id="dv-first-rub">—</div></div>
+      <div class="card"><div class="card-lbl">Конверсия First</div><div class="card-val" id="dv-conv">—</div><div class="card-sub">нет когортного отчёта</div></div>
+      <div class="card"><div class="card-lbl">Доля первых посещений</div><div class="card-val" id="dv-first-share">—</div><div class="card-sub">от всех посещений</div></div>
+    </div>
+    <div class="panel" id="dec-visits-compare"><h3>Сравнение с предыдущим периодом</h3><div class="twrap"><table><thead><tr><th>Показатель</th><th class="r" id="dec-visits-compare-prev">Предыдущий период</th><th class="r" id="dec-visits-compare-cur">Текущий период</th><th class="r">Динамика</th></tr></thead><tbody id="dec-visits-compare-body"></tbody></table></div><div class="panel-sub" id="dec-visits-compare-note" style="margin-top:10px;margin-bottom:0"></div></div><div class="panel"><h3>Посещения — детализация</h3><div class="panel-sub">по неделям · загружены недели 1–3</div><div class="chart-h"><canvas id="chartDecVisits"></canvas></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--b)"></div>Посещения</div><div class="leg"><div class="leg-dot" style="background:var(--g);border-radius:50%"></div>Первые посещения</div></div></div>
+    <div class="panel"><h3>Детализация по неделям</h3><div class="twrap"><table><thead><tr><th>Неделя</th><th class="r">Всего</th><th class="r">Динамика</th><th class="r">Первые посещения</th><th class="r">Доля первых</th></tr></thead><tbody id="dVisitTable"></tbody></table></div></div>
+    <div class="panel"><h3>Первые посещения · Пробное vs Приведи друга</h3><div class="panel-sub">по неделям, шт.</div><div class="chart-h sm"><canvas id="chartDecFirstSplit"></canvas></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Пробное занятие</div><div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Приведи друга</div></div></div>
+    <div class="panel"><h3>Первые посещения и покупки First</h3><div class="panel-sub">количество по отчётам за период; не когортная конверсия</div><div class="chart-h sm"><canvas id="chartDecTrialWeeks"></canvas></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--pu)"></div>Первые посещения</div><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Продажи First</div></div></div>
+    <div id="dec-visit-day-panel" class="panel"><h3>Посещения по дням недели</h3><div class="chart-h"><canvas id="chartDecVisitDays"></canvas></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--b)"></div>Все посещения</div><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Первые посещения</div></div></div>
+    <div id="dec-first-types-missing" class="panel" style="display:none"><h3>Продажи FIRST по видам абонементов</h3><div class="dec-null">Нет разбивки по номенклатуре в предоставленной выгрузке FIRST.</div></div><div id="dec-first-types-panel" class="panel"><h3>Продажи First по видам абонементов</h3><div class="panel-sub">Положительные продажи · возврат показан отдельно</div><div class="twrap"><table><thead><tr><th>Абонемент</th><th class="r">Продано, шт.</th><th class="r">Сумма продаж</th><th class="r">Возврат</th><th class="r">Нетто</th></tr></thead><tbody id="dec-first-types"></tbody></table></div></div>
+    <div class="panel"><h3>Покупки после пробного · первая и вторая покупка</h3><div class="dec-null">— · нет сопоставления посещения и покупок по клиенту. Продажи First за неделю не равны когортной конверсии.</div></div>
+  </div>
+  <div class="sec" id="dec-sec-admins">
+    <p class="eyebrow" id="dec-admin-heading">Администраторы · 14–20 декабря 2026</p>
+    <div class="cards">
+      <div class="card"><div class="card-lbl">Всего продаж</div><div class="card-val" id="da-total">—</div><div class="card-sub">по сводке администраторов</div></div>
+      <div class="card"><div class="card-lbl">Услуги</div><div class="card-val" id="da-abon">—</div></div>
+      <div class="card orange"><div class="card-lbl">Товары</div><div class="card-val orange" id="da-tovar">—</div></div>
+      <div class="card blue"><div class="card-lbl">Среднее в смену</div><div class="card-val blue" id="da-avg">—</div><div class="card-sub" id="da-shifts-sub">14 основных смен</div></div>
+      
+      <div class="card purple"><div class="card-lbl">Продажи First</div><div class="card-val purple" id="da-new">—</div><div class="card-sub" id="da-new-rub">—</div></div>
+      <div class="card orange"><div class="card-lbl">Ср. чек First</div><div class="card-val orange" id="da-new-avg">—</div><div class="card-sub">по сводке First</div></div>
+    </div>
+    <div class="cards" id="dec-leader-cards" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+      <div class="card purple"><div class="card-lbl">🏆 Лучший по эффективности</div><div class="card-val sm purple" id="da-leader">—</div><div class="card-sub" id="da-leader-val">—</div></div>
+      <div class="card"><div class="card-lbl">👥 Лидер по продажам услуг</div><div class="card-val sm" id="da-leader-services">—</div><div class="card-sub" id="da-leader-services-val">—</div></div>
+      <div class="card orange"><div class="card-lbl">🛍️ Лидер по продажам товаров</div><div class="card-val sm orange" id="da-leader-goods">—</div><div class="card-sub" id="da-leader-goods-val">—</div></div>
+    </div>
+    <div class="panel" id="dec-rating-panel"><h3>Рейтинг эффективности</h3><div class="panel-sub">Баллы по трём взвешенным критериям · от 0 до 100</div><div class="twrap dec-admin-table"><table><thead><tr><th>Администратор</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">Конв.</th><th class="r">Конв. с поправкой</th><th class="r">FIRST ₽/смену</th><th class="r">Продажи (40)</th><th class="r">Конв. (40)</th><th class="r">FIRST (20)</th><th class="r">Баллы (100)</th></tr></thead><tbody id="dec-rating-body"></tbody></table></div><div id="dec-rating-note" class="panel-sub" style="margin-top:12px;margin-bottom:0"></div></div>
+    <div class="panel" id="dec-admin-compare"><h3>Сравнение с предыдущим периодом</h3><div class="twrap"><table><thead><tr><th>Показатель</th><th class="r" id="dec-admin-compare-prev">Предыдущий период</th><th class="r" id="dec-admin-compare-cur">Текущий период</th><th class="r">Динамика</th></tr></thead><tbody id="dec-admin-compare-body"></tbody></table></div><div class="panel-sub" id="dec-admin-compare-note" style="margin-top:10px;margin-bottom:0"></div></div><div class="panel"><h3>Детализация по каждому администратору</h3><div class="panel-sub">БУ — будни утро · БВ — будни вечер · ВУ — выходные утро · ВВ — выходные вечер</div>
+      <div class="twrap dec-admin-table"><table><thead><tr><th>Администратор</th><th class="r">Услуги ₽</th><th class="r">Товары ₽</th><th class="r">Всего ₽</th><th class="r">Смены</th><th class="r">БУ</th><th class="r">БВ</th><th class="r">ВУ</th><th class="r">ВВ</th><th class="r">₽/смену</th><th class="r">Новые</th><th class="r">FIRST шт.</th><th class="r">FIRST ₽</th><th class="r">Конв.</th></tr></thead><tbody id="dAdminTable"></tbody></table></div>
+      <div id="dec-admin-note" class="panel-sub" style="margin-top:12px;margin-bottom:0"></div>
+    </div>
+    <div class="panel"><h3>Динамика по каждому администратору</h3><div class="twrap dec-admin-table"><table><thead><tr><th>Администратор</th><th class="r" id="dec-ad-delta-abon">Услуги</th><th class="r" id="dec-ad-delta-goods">Товары</th><th class="r" id="dec-ad-delta-total">Всего</th><th class="r" id="dec-ad-delta-per-shift">₽/смену</th><th class="r" id="dec-ad-delta-new">Новые</th><th class="r" id="dec-ad-delta-first">FIRST шт.</th><th class="r" id="dec-ad-delta-rub">FIRST ₽</th><th class="r">Конв., п.п.</th></tr></thead><tbody id="dec-admin-person-delta"></tbody></table></div><div class="panel-sub" id="dec-admin-person-note" style="margin-top:10px;margin-bottom:0"></div></div><div class="panel"><h3>Услуги и товары по администраторам</h3><div class="panel-sub" id="dec-admin-period">14–20 декабря</div><div class="chart-h"><canvas id="chartDecAdmins"></canvas></div><div class="legend"><div class="leg"><div class="leg-dot" style="background:var(--g)"></div>Услуги</div><div class="leg"><div class="leg-dot" style="background:var(--o)"></div>Товары</div></div></div>
+    <div class="panel"><h3>Продажи новичкам — First 20%</h3><div class="panel-sub">по сводке администраторов · <span id="dec-newbies-period">14–20 декабря</span></div><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:260px;position:relative;height:270px"><canvas id="chartDecNewbies"></canvas></div><div id="dNewbiesLegend" style="flex:1;min-width:200px;font-size:12px;line-height:2.1;align-self:center"></div></div></div>
+  </div>
+  <div class="sec" id="dec-sec-control">
+    <p class="eyebrow" id="dec-control-heading">Контроль данных 1С</p>
+    <div id="dec-reconcile-unavailable" class="panel" style="display:none"><h3>Детальная сверка не загружена</h3><div class="panel-sub">За 7–13 декабря известно расхождение товаров на 1 590 ₽. Для сверки каждого администратора нужны первичные выгрузки. Утверждённый свод не меняем.</div></div>
+    <div id="dec-reconcile" class="panel"><h3>Сверка продаж по администраторам</h3><div class="panel-sub">Разница между полными выгрузками продаж и отдельными сводками по администраторам. В основной таблице — утверждённые сводки. Причины расхождений пока не установлены; вернёмся к ним отдельно. На рейтинг эти разницы не влияют.</div><div class="twrap"><table><thead><tr><th>Администратор</th><th class="r">Услуги · полная</th><th class="r">Δ к сводке</th><th class="r" id="dec-reconcile-goods-head">Товары · полная</th><th class="r">Δ к сводке</th></tr></thead><tbody id="dec-reconcile-body"></tbody></table></div><div id="dec-reconcile-note" class="panel-sub" style="margin-top:10px;margin-bottom:0"></div></div>
+  </div>
 </div><!-- /month-dec -->
 </div><!-- /main -->
 <script>
@@ -1918,7 +1856,7 @@ const TRIAL_PIE2_NOV={"labels": ["Абонемент 5", "Абонемент 10"
 const NEWBIES_NOV={"labels": ["Мария С", "Марина Д", "Настя П", "Яна Ч", "Аня Л", "Аня Ц", "Виктория Б"], "qty": [18, 11, 22, 19, 6, 9, 11], "revenue": [134560, 83520, 154560, 128600, 59390, 53400, 62840], "colors": ["#5C6937", "#9b89c4", "#A2B9C9", "#F0803B", "#cae7fb", "#c8956a", "#7C8760"]};
 
 // ── ДАННЫЕ ДЕКАБРЬ 2026 (заполняется поэтапно из недельных отчётов 1С) ──
-const WEEKS_DEC={labels:['7–13 дек'],abon:[713555.25],tovar:[118549.75],visits:[789],first:[87],plan:[903225.81]};
+const WEEKS_DEC={labels:['7–13 дек'],abon:[713555.25],tovar:[118549.75],visits:[789],first:[87],plan:[1000000]};
 WEEKS_DEC.total=WEEKS_DEC.abon.map((a,i)=>a+WEEKS_DEC.tovar[i]);
 const DEC_MONTH_PLAN=4000000;
 const CATS_DEC={labels:WEEKS_DEC.labels,abon:{morn:[242.125],eve:[259.44975],wknd:[211.9805]},tovar:{morn:[26.407],eve:[40.409],wknd:[51.73375]}};
@@ -4432,347 +4370,965 @@ function renderNov(){
     stackChart('chartNovTovarCats',C.labels,C.tovar,true);
 }
 
-function showDecWeek(n,btn){for(let i=1;i<=4;i++){const p=document.getElementById('dec-week-pane-'+i);if(p)p.style.display=i===n?'block':'none';const b=document.getElementById('dec-week-btn-'+i);if(b)b.classList.toggle('active',i===n);}if(btn)btn.classList.add('active');}
+let decWeekSelected=1;
+let decPlanMode='week';
+const decPeriodLabels=['1–6 дек','7–13 дек','14–20 дек','21–27 дек'];
+const decWeek2={services:713555.25,goods:118549.75,visits:789,trial:72,friend:15,first:87,firstSold:27,firstRub:179760,people:ADMINS_DEC,categories:CATS_WEEKLY.dec.rows.map(r=>({name:r.name,value:r.vals[0]}))};
+const decWeek3={
+  "services": 768477.25,
+  "goods": 88648.85,
+  "visits": 750,
+  "trial": 43,
+  "friend": 10,
+  "first": 53,
+  "firstSold": 27,
+  "firstRub": 183040,
+  "firstReturns": -11000,
+  "firstTypes": [
+    {
+      "name": "10 занятий",
+      "qty": 10,
+      "value": 92000,
+      "refund": -11000
+    },
+    {
+      "name": "5 занятий",
+      "qty": 15,
+      "value": 75000,
+      "refund": 0
+    },
+    {
+      "name": "Безлимитное посещение 1 месяц",
+      "qty": 2,
+      "value": 27040,
+      "refund": 0
+    }
+  ],
+  "dailyServices": [
+    [
+      5300,
+      27950,
+      62641.5
+    ],
+    [
+      13825,
+      18100,
+      79345
+    ],
+    [
+      23150,
+      24410,
+      56800
+    ],
+    [
+      19040.5,
+      69000,
+      49175
+    ],
+    [
+      7300,
+      17349,
+      66974
+    ],
+    [
+      27257.25,
+      83060,
+      18050
+    ],
+    [
+      21800,
+      61500,
+      16450
+    ]
+  ],
+  "dailyGoods": [
+    [
+      760,
+      3654.5,
+      8784.5
+    ],
+    [
+      494.5,
+      4090,
+      1160.75
+    ],
+    [
+      0,
+      380,
+      2012.5
+    ],
+    [
+      3030,
+      4886.5,
+      213
+    ],
+    [
+      0,
+      8290,
+      13287.0
+    ],
+    [
+      289,
+      2370,
+      3681.5
+    ],
+    [
+      910,
+      21430.5,
+      8924.6
+    ]
+  ],
+  "dailyVisits": [
+    98,
+    113,
+    108,
+    133,
+    72,
+    107,
+    119
+  ],
+  "dailyFirst": [
+    7,
+    9,
+    2,
+    8,
+    12,
+    9,
+    6
+  ],
+  "categories": [
+    {
+      "name": "Абонементы групповые",
+      "value": 556610.5
+    },
+    {
+      "name": "Разовые",
+      "value": 182342.75
+    },
+    {
+      "name": "Мероприятия: Практика Дживамукти Йога. Открытый класс. Все уровни (7 шт.)",
+      "value": 16500
+    },
+    {
+      "name": "Мероприятия: 108 кругов Сурья Намаскар. Зимнее Солнцестояние. Все Уровни (6 шт.)",
+      "value": 13024
+    },
+    {
+      "name": "Абонементы Майсор",
+      "value": 0
+    },
+    {
+      "name": "Абонементы индивидуальные",
+      "value": 0
+    },
+    {
+      "name": "Аренда",
+      "value": 0
+    },
+    {
+      "name": "Товары",
+      "value": 88648.85
+    }
+  ],
+  "details": [
+    {
+      "group": "Разовые",
+      "name": "Пробное занятие ДРУГ",
+      "qty": 11,
+      "value": 6000
+    },
+    {
+      "group": "Мероприятия",
+      "name": "Практика Дживамукти Йога. Открытый класс. Все уровни",
+      "qty": 7,
+      "value": 16500
+    },
+    {
+      "group": "Разовые",
+      "name": "Разовое занятие",
+      "qty": 104,
+      "value": 137342.75
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "10 занятий",
+      "qty": 31,
+      "value": 296300
+    },
+    {
+      "group": "Разовые",
+      "name": "Пробное занятие",
+      "qty": 40,
+      "value": 39000
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "5 занятий",
+      "qty": 30,
+      "value": 145240.5
+    },
+    {
+      "group": "Мероприятия",
+      "name": "108 кругов Сурья Намаскар. Зимнее Солнцестояние. Все Уровни",
+      "qty": 6,
+      "value": 13024
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "Безлимитное посещение 1 месяц",
+      "qty": 4,
+      "value": 59150
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "20 занятий",
+      "qty": 2,
+      "value": 36620
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "Безлимит НОВОГОДНИЙ",
+      "qty": 3,
+      "value": 19300
+    }
+  ],
+  "people": [
+    {
+      "name": "Виктория Болдина",
+      "abon": 46225,
+      "tovar": 1508,
+      "total": 47733,
+      "shifts": 1,
+      "bu": 0,
+      "bb": 1,
+      "vu": 0,
+      "vv": 0,
+      "newQty": 6,
+      "firstQty": 5,
+      "newRub": 29200,
+      "fullAbon": 46225.0,
+      "fullTovar": 1508.0
+    },
+    {
+      "name": "Марина Дьячук",
+      "abon": 176070,
+      "tovar": 28160.85,
+      "total": 204230.85,
+      "shifts": 5,
+      "bu": 2,
+      "bb": 1,
+      "vu": 0,
+      "vv": 2,
+      "newQty": 18,
+      "firstQty": 9,
+      "newRub": 61920,
+      "fullAbon": 181570.0,
+      "fullTovar": 29080.85
+    },
+    {
+      "name": "Аня Лесная",
+      "abon": 80010,
+      "tovar": 16046,
+      "total": 96056,
+      "shifts": 2,
+      "bu": 1,
+      "bb": 0,
+      "vu": 1,
+      "vv": 0,
+      "newQty": 3,
+      "firstQty": 1,
+      "newRub": 5000,
+      "fullAbon": 82510.0,
+      "fullTovar": 16046.0
+    },
+    {
+      "name": "Настя Проценко",
+      "abon": 5400,
+      "tovar": 0,
+      "total": 5400,
+      "shifts": 1,
+      "bu": 1,
+      "bb": 0,
+      "vu": 0,
+      "vv": 0,
+      "newQty": 6,
+      "firstQty": 1,
+      "newRub": 5000,
+      "fullAbon": 7400.0,
+      "fullTovar": 0.0
+    },
+    {
+      "name": "Мария Смирнова",
+      "abon": 132580,
+      "tovar": 24683,
+      "total": 157263,
+      "shifts": 2,
+      "bu": 0,
+      "bb": 2,
+      "vu": 0,
+      "vv": 0,
+      "newQty": 8,
+      "firstQty": 6,
+      "newRub": 55320,
+      "fullAbon": 138080.0,
+      "fullTovar": 24683.0
+    },
+    {
+      "name": "Аня Цибенко",
+      "abon": 74685,
+      "tovar": 5053.5,
+      "total": 79738.5,
+      "shifts": 2,
+      "bu": 1,
+      "bb": 0,
+      "vu": 1,
+      "vv": 0,
+      "newQty": 7,
+      "firstQty": 3,
+      "newRub": 27600,
+      "fullAbon": 81185.0,
+      "fullTovar": 5053.5
+    },
+    {
+      "name": "Яна Часовская",
+      "abon": 28000,
+      "tovar": 11777.5,
+      "total": 39777.5,
+      "shifts": 1,
+      "bu": 0,
+      "bb": 1,
+      "vu": 0,
+      "vv": 0,
+      "newQty": 5,
+      "firstQty": 2,
+      "newRub": 10000,
+      "fullAbon": 29000.0,
+      "fullTovar": 12277.5
+    }
+  ]
+};
+const decWeek1={
+  "services": 518245,
+  "goods": 54669.07,
+  "goodsPartial": false,
+  "visits": 716,
+  "trial": 46,
+  "friend": 16,
+  "first": 62,
+  "firstSold": 8,
+  "firstRub": 60120,
+  "firstReturns": 0,
+  "dailyServices": [
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      4273,
+      15800,
+      48973.75
+    ],
+    [
+      18650,
+      17031,
+      45335
+    ],
+    [
+      7200,
+      29547.5,
+      55450
+    ],
+    [
+      20650,
+      18200,
+      28100
+    ],
+    [
+      25150,
+      35675,
+      53134.5
+    ],
+    [
+      9289.5,
+      43685.75,
+      42100
+    ]
+  ],
+  "dailyGoods": [
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      420.0,
+      783.0,
+      1070.0
+    ],
+    [
+      4470.0,
+      390.0,
+      1150.02
+    ],
+    [
+      293.0,
+      740.0,
+      4220.85
+    ],
+    [
+      435.0,
+      7250.5,
+      10374.0
+    ],
+    [
+      0.0,
+      2510.0,
+      6814.7
+    ],
+    [
+      3980.0,
+      636.5,
+      9131.5
+    ]
+  ],
+  "dailyVisits": [
+    null,
+    126,
+    103,
+    123,
+    92,
+    130,
+    142
+  ],
+  "dailyFirst": [
+    null,
+    6,
+    10,
+    8,
+    4,
+    20,
+    14
+  ],
+  "categories": [
+    {
+      "name": "Абонементы групповые",
+      "value": 313304.5
+    },
+    {
+      "name": "Разовые",
+      "value": 204940.5
+    },
+    {
+      "name": "Мероприятия",
+      "value": 0
+    },
+    {
+      "name": "Абонементы Майсор",
+      "value": 0
+    },
+    {
+      "name": "Абонементы индивидуальные",
+      "value": 0
+    },
+    {
+      "name": "Аренда",
+      "value": 0
+    },
+    {
+      "name": "Товары",
+      "value": 54669.07
+    }
+  ],
+  "details": [
+    {
+      "group": "Разовые",
+      "name": "Пробное занятие ДРУГ",
+      "qty": 14,
+      "value": 7000
+    },
+    {
+      "group": "Разовые",
+      "name": "Разовое занятие",
+      "qty": 108,
+      "value": 148940.5
+    },
+    {
+      "group": "Разовые",
+      "name": "Пробное занятие",
+      "qty": 48,
+      "value": 49000
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "5 занятий",
+      "qty": 22,
+      "value": 128668.0
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "10 занятий",
+      "qty": 16,
+      "value": 153706.5
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "20 занятий",
+      "qty": 1,
+      "value": 16720
+    },
+    {
+      "group": "Абонементы групповые",
+      "name": "Безлимитное посещение 1 месяц",
+      "qty": 1,
+      "value": 14210
+    }
+  ],
+  "people": [
+    {
+      "name": "Виктория Болдина",
+      "abon": 27725,
+      "tovar": 2180,
+      "total": 29905,
+      "shifts": 1,
+      "bu": 0,
+      "bb": 0,
+      "vu": 1,
+      "vv": 0,
+      "newQty": 17,
+      "probeQty": 13,
+      "firstQty": 0,
+      "newRub": 0,
+      "fullAbon": 32225.0,
+      "fullTovar": 2180.0
+    },
+    {
+      "name": "Марина Дьячук",
+      "abon": 127660,
+      "tovar": 12435.55,
+      "total": 140095.55,
+      "shifts": 3,
+      "bu": 0,
+      "bb": 2,
+      "vu": 0,
+      "vv": 1,
+      "newQty": 17,
+      "probeQty": 17,
+      "firstQty": 4,
+      "newRub": 24200,
+      "fullAbon": 129160.0,
+      "fullTovar": 12435.55
+    },
+    {
+      "name": "Аня Лесная",
+      "abon": 4200,
+      "tovar": 1393,
+      "total": 5593,
+      "shifts": 1,
+      "bu": 1,
+      "bb": 0,
+      "vu": 0,
+      "vv": 0,
+      "newQty": 2,
+      "probeQty": 2,
+      "firstQty": 0,
+      "newRub": 0,
+      "fullAbon": 4700.0,
+      "fullTovar": 1393.0
+    },
+    {
+      "name": "Настя Проценко",
+      "abon": 31850,
+      "tovar": 13658,
+      "total": 45508,
+      "shifts": 2,
+      "bu": 1,
+      "bb": 0,
+      "vu": 0,
+      "vv": 1,
+      "newQty": 3,
+      "probeQty": 8,
+      "firstQty": 3,
+      "newRub": 19200,
+      "fullAbon": 34850.0,
+      "fullTovar": 13658.0
+    },
+    {
+      "name": "Мария Смирнова",
+      "abon": 18000,
+      "tovar": 11407,
+      "total": 29407,
+      "shifts": 2,
+      "bu": 1,
+      "bb": 1,
+      "vu": 0,
+      "vv": 0,
+      "newQty": 5,
+      "probeQty": 4,
+      "firstQty": 0,
+      "newRub": 0,
+      "fullAbon": 22500.0,
+      "fullTovar": 11407.0
+    },
+    {
+      "name": "Аня Цибенко",
+      "abon": 0,
+      "tovar": 0,
+      "total": 0,
+      "shifts": 0,
+      "bu": 0,
+      "bb": 0,
+      "vu": 0,
+      "vv": 0,
+      "newQty": 0,
+      "probeQty": 0,
+      "firstQty": 0,
+      "newRub": 0,
+      "fullAbon": 0.0,
+      "fullTovar": 0.0
+    },
+    {
+      "name": "Яна Часовская",
+      "abon": 66270,
+      "tovar": 13595.52,
+      "total": 79865.52,
+      "shifts": 3,
+      "bu": 1,
+      "bb": 1,
+      "vu": 1,
+      "vv": 0,
+      "newQty": 30,
+      "probeQty": 18,
+      "firstQty": 1,
+      "newRub": 16720,
+      "fullAbon": 71270.0,
+      "fullTovar": 13595.52
+    }
+  ],
+  "goodsDerived": false,
+  "otherUnclassified": 4400,
+  "fullSales": 577314.07,
+  "firstTypes": [
+    {
+      "name": "5 занятий",
+      "qty": 5,
+      "value": 25000.0,
+      "refund": 0.0
+    },
+    {
+      "name": "10 занятий",
+      "qty": 2,
+      "value": 18400.0,
+      "refund": 0.0
+    },
+    {
+      "name": "20 занятий",
+      "qty": 1,
+      "value": 16720.0,
+      "refund": 0.0
+    }
+  ]
+};
+const DEC_WEEK_DATA={1:decWeek1,2:decWeek2,3:decWeek3};
+const decNumber=n=>n==null?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
+const decMoney=n=>n==null?'—':decNumber(n)+' ₽';
+const decPercent=n=>n==null?'—':Number(n).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const decSet=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+const decDisplay=(id,yes)=>{document.getElementById(id).style.display=yes?'':'none'};
+const decCell=v=>'<td class="r">'+v+'</td>';
+const decTotal=d=>d.services+d.goods;
+const decWeeklyPlan=DEC_MONTH_PLAN/4;
+const decLoaded=Object.values(DEC_WEEK_DATA);
+const decSum=k=>decLoaded.reduce((s,d)=>s+d[k],0);
+const decPeriod=n=>decPeriodLabels[n-1]+'абря';
+const decDiff=n=>n===0?'0 ₽':(n>0?'+':'−')+decMoney(Math.abs(n));
+const decWeekValues=k=>decPeriodLabels.map((_,i)=>DEC_WEEK_DATA[i+1]?.[k]??null);
+const decDayLabels=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const decNovLast={services:WEEKS_NOV.abon[3],goods:WEEKS_NOV.tovar[3],visits:WEEKS_NOV.visits[3],first:WEEKS_NOV.first[3],trial:FIRST_SPLIT_NOV.trial[3],friend:FIRST_SPLIT_NOV.friend[3],firstSold:null,firstRub:null,days:8};
+const decNovPeopleMap={'Мария С':'Мария Смирнова','Марина Д':'Марина Дьячук','Настя П':'Настя Проценко','Яна Ч':'Яна Часовская','Аня Л':'Аня Лесная','Аня Ц':'Аня Цибенко','Виктория Б':'Виктория Болдина'};
+const decNovPeople=ADMINS_NOV.map(a=>({...a,name:decNovPeopleMap[a.name],newQty:a.newGuests,firstQty:a.newQty}));
+const decPrev=n=>n===1?decNovLast:DEC_WEEK_DATA[n-1];
+const decPrevLabel=n=>n===1?'23–30 ноября':decPeriod(n-1);
+const decDays=(d)=>d===decNovLast?8:d===decWeek1?6:7;
+const decRelative=(v,p)=>v!=null&&p!=null&&p!==0?(v/p-1)*100:null;
+const decRatio=(v,p)=>v!=null&&p?100*v/p:null;
+const decPer=(v,n)=>v!=null&&n?v/n:null;
+const decFormatSigned=(v,unit='%')=>v==null||!Number.isFinite(v)?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+unit;
+const decTrend=(v,unit='%',star=false)=>v==null||!Number.isFinite(v)?'—':'<span style="font-weight:600;color:'+(v>0?'#18784e':v<0?'#c0522a':'var(--muted)')+'">'+decFormatSigned(v,unit)+(star?'*':'')+'</span>';
+const decFact=(v,fmt,star=false)=>fmt(v)+(star&&v!=null?'*':'');
+const decAdminSums=(people)=>Object.fromEntries(['abon','tovar','total','shifts','newQty','firstQty','newRub'].map(k=>[k,people.reduce((s,p)=>s+(p[k]||0),0)]));
+function decComparisonRow(label,cur,prev,fmt,pp=false,star=false){
+  return '<tr><td>'+label+'</td>'+decCell(decFact(prev,fmt,star))+decCell(decFact(cur,fmt,star))+decCell(decTrend(pp?(cur==null||prev==null?null:cur-prev):decRelative(cur,prev),pp?' п.п.':'%',star))+'</tr>';
+}
+function renderDecComparison(d,n){
+ const p=decPrev(n),label=decPrevLabel(n),cd=decDays(d),pd=decDays(p),star=!!(d.goodsPartial||p.goodsPartial),goodsDerived=!!(d.goodsDerived||p.goodsDerived);
+ const sm=decMoney,sn=decNumber,sp=decPercent;
+ const saleRows=[
+   ['Услуги',d.services,p.services,sm,false,false],
+   ['Товары',d.goods,p.goods,sm,false,star],
+   ['Выручка',decTotal(d),decTotal(p),sm,false,star],
+   ['Выручка в день',decTotal(d)/cd,decTotal(p)/pd,sm,false,star],
+   ['Услуги в день',d.services/cd,p.services/pd,sm,false,false],
+   ['Товары в день',d.goods/cd,p.goods/pd,sm,false,star],
+   ['Выполнение плана',decTotal(d)/decWeeklyPlan*100,n===1?null:decTotal(p)/decWeeklyPlan*100,sp,true,star]
+ ];
+ const visitRows=[
+   ['Посещения',d.visits,p.visits,sn],
+   ['Посещения в день',d.visits/cd,p.visits/pd,sn],
+   ['Первые посещения',d.first,p.first,sn],
+   ['Первые посещения в день',d.first/cd,p.first/pd,sn],
+   ['Пробные',d.trial,p.trial,sn],
+   ['«Приведи друга»',d.friend,p.friend,sn],
+   ['Доля первых посещений',decRatio(d.first,d.visits),decRatio(p.first,p.visits),sp,true],
+   ['Продано FIRST, шт.',d.firstSold,p.firstSold,sn],
+   ['Продажи FIRST, нетто',d.firstRub,p.firstRub,sm],
+   ['FIRST / первые посещения (не когорта)',decRatio(d.firstSold,d.first),decRatio(p.firstSold,p.first),sp,true]
+ ];
+ for(const [section,rs] of [['sales',saleRows],['visits',visitRows]]){
+   decSet('dec-'+section+'-compare-prev',label+' · '+pd+' дн.');
+   decSet('dec-'+section+'-compare-cur',decPeriod(n)+' · '+cd+' дн.');
+   document.getElementById('dec-'+section+'-compare-body').innerHTML=rs.map(r=>decComparisonRow(...r)).join('');
+ }
+ decSet('dec-sales-compare-note','Динамика от предыдущего периода. '+(cd!==pd?'Периоды разной длины — дополнительно сравниваем среднедневные показатели. ':'')+(n<=2?'Для 1–6 декабря в динамике используются сопоставимые продажи услуг и товаров из отдельных выгрузок, без нераспределённых 4 400 ₽. ':'')+(n===1?'Недельный план ноября не зафиксирован в своде.':''));
+ decSet('dec-visits-compare-note',(cd!==pd?'Периоды разной длины — учитывайте также среднее за день. ':'')+(n===1?'В ноябрьском своде нет недельной детализации FIRST за 23–30 ноября; значения не рассчитаны. ':'')+'FIRST / первые посещения — отношение показателей за один период, не когортная конверсия.');
+ // Weekly category comparison only for available comparable weekly category breakdown.
+ const normalizedName=name=>name.startsWith('Мероприятия')?'Мероприятия':name.startsWith('Товары')?'Товары':name;
+ const categoryMap=x=>{
+   const m={};if(!x.categories)return m;
+   for(const r of x.categories){const k=normalizedName(r.name);if(k==='Аренда'&&x!==decWeek2)continue;m[k]=(m[k]||0)+r.value;}
+   return m;
+ };
+ const cm=categoryMap(d),pm=categoryMap(p);
+ const categoryRows=[...new Set([...Object.keys(cm),...Object.keys(pm)])].map(k=>[k,cm[k]??null,pm[k]??null,sm,false,(goodsDerived||star)&&k==='Товары']);
+ decDisplay('dec-cat-compare',n>1);
+ if(n>1){
+   decSet('dec-cat-compare-prev',label);decSet('dec-cat-compare-cur',decPeriod(n));
+   document.getElementById('dec-cat-compare-body').innerHTML=categoryRows.map(r=>decComparisonRow(...r)).join('');
+   decSet('dec-cat-compare-note','Мероприятия объединены в одну категорию для сопоставления; отдельные события — в детализации выше.');
+ }
+ // November only contains monthly admin aggregates; compare per shift and ratios, not monthly totals.
+ const curPeople=d.people;
+ const prevPeople=n===1?decNovPeople:p.people;
+ const curSum=decAdminSums(curPeople),prevSum=decAdminSums(prevPeople);
+ const admRows=[
+   ['Услуги',curSum.abon,prevSum.abon,sm],
+   ['Товары',curSum.tovar,prevSum.tovar,sm],
+   ['Всего продажи',curSum.total,prevSum.total,sm],
+   ['Смены',curSum.shifts,prevSum.shifts,sn],
+   ['Продажи на смену',decPer(curSum.total,curSum.shifts),decPer(prevSum.total,prevSum.shifts),sm],
+   ['Новые гости',curSum.newQty,prevSum.newQty,sn],
+   ['Новые на смену',decPer(curSum.newQty,curSum.shifts),decPer(prevSum.newQty,prevSum.shifts),sn],
+   ['FIRST, шт.',curSum.firstQty,prevSum.firstQty,sn],
+   ['FIRST на смену',decPer(curSum.firstQty,curSum.shifts),decPer(prevSum.firstQty,prevSum.shifts),sn],
+   ['FIRST ₽',curSum.newRub,prevSum.newRub,sm],
+   ['FIRST ₽ на смену',decPer(curSum.newRub,curSum.shifts),decPer(prevSum.newRub,prevSum.shifts),sm],
+   ['Средний чек FIRST',decPer(curSum.newRub,curSum.firstQty),decPer(prevSum.newRub,prevSum.firstQty),sm],
+   ['Конв. (FIRST / новые)',decRatio(curSum.firstQty,curSum.newQty),decRatio(prevSum.firstQty,prevSum.newQty),sp,true]
+ ];
+ const validAdmRows=n===1?admRows.filter(r=>r[0].includes('смену')||r[0].includes('Конв.')||r[0].includes('чек')):admRows;
+ decSet('dec-admin-compare-prev',n===1?'Ноябрь (месяц)':label);
+ decSet('dec-admin-compare-cur',decPeriod(n));
+ document.getElementById('dec-admin-compare-body').innerHTML=validAdmRows.map(r=>decComparisonRow(...r)).join('');
+ decSet('dec-admin-compare-note',n===1?'В ноябре доступен только месячный свод администраторов. Сравниваем выработку на смену, средний чек и отношение FIRST / новые, не месячную сумму с шестью днями.':'Показатели по сводкам администраторов; разное количество смен учитывается через выработку на смену. Конверсия — операционное отношение FIRST / новые.');
+ const admOrder=['Аня Цибенко','Аня Лесная','Виктория Болдина','Яна Часовская','Мария Смирнова','Марина Дьячук','Настя Проценко'];
+ const adminDiffRow=(a,b,footer=false)=>{
+   const td=(k,normalized=false)=>decCell(decTrend(decRelative(normalized?decPer(a[k],a.shifts):a[k],normalized?decPer(b[k],b.shifts):b[k])));
+   const convA=decRatio(a.firstQty,a.newQty),convB=decRatio(b.firstQty,b.newQty);
+   return '<tr'+(footer?' class="tfoot"':'')+'><td>'+a.name+'</td>'+td('abon',n===1)+td('tovar',n===1)+td('total',n===1)+(n===1?'':td('total',true))+td('newQty',n===1)+td('firstQty',n===1)+td('newRub',n===1)+decCell(decTrend(convA==null||convB==null?null:convA-convB,' п.п.'))+'</tr>';
+ };
+ for(const [id,norm] of [['abon','Услуги'],['goods','Товары'],['total','Всего'],['new','Новые'],['first','FIRST шт.'],['rub','FIRST ₽']]) decSet('dec-ad-delta-'+id,norm+(n===1?'/смену':''));
+ document.getElementById('dec-ad-delta-per-shift').style.display=n===1?'none':'';
+ // The total-sales column is already per shift in week 1; keep both columns structurally stable but show clearly.
+ decSet('dec-ad-delta-per-shift','₽/смену');
+ document.getElementById('dec-admin-person-delta').innerHTML=admOrder.map(name=>adminDiffRow(curPeople.find(a=>a.name===name),prevPeople.find(a=>a.name===name)||{name})).join('')+adminDiffRow({...curSum,name:'ИТОГО'},prevSum,true);
+ decSet('dec-admin-person-note',(n===1?'К ноябрю: показатели на смену, конверсия в п.п.; абсолютные суммы разных периодов не сопоставляются.':'К '+label+': изменение по каждому администратору, включая выработку на смену.')+' — означает отсутствие базы или нулевой показатель в предыдущем периоде.');
+}
+
+function decSetPlan(mode){
+  decPlanMode=mode;
+  const d=DEC_WEEK_DATA[decWeekSelected];
+  if(!d)return;
+  document.getElementById('dec-plan-week').classList.toggle('active',mode==='week');
+  document.getElementById('dec-plan-month').classList.toggle('active',mode==='month');
+  const plan=mode==='week'?decWeeklyPlan:DEC_MONTH_PLAN;
+  const fact=mode==='week'?decTotal(d):decSum('services')+decSum('goods');
+  decSet('dec-plan-label',mode==='week'?'План на неделю':'План на месяц');
+  decSet('ds-plan',decMoney(plan));
+  const partial=mode==='week'?d.goodsPartial:decLoaded.some(x=>x.goodsPartial);
+  decSet('dec-plan-fact',decPercent(fact/plan*100)+(partial?'*':'')+(mode==='month'?' · факт недель 1–3: '+decMoney(fact)+(partial?'*':''):' · выполнено'));
+  document.getElementById('dec-plan-progress').style.width=Math.min(100,fact/plan*100)+'%';
+  decSet('dec-plan-delta',(fact>=plan?'Опережение: ':mode==='week'?'Отставание: ':'До плана месяца: ')+decMoney(Math.abs(plan-fact))+(partial?'*':''));
+  document.getElementById('dec-plan-delta').style.color=fact>=plan?G:'#a35b36';
+}
+function showDecWeek(n,btn){
+  const changed=decWeekSelected!==n;
+  decWeekSelected=n;
+  const d=DEC_WEEK_DATA[n],month=document.getElementById('month-dec');
+  for(let i=1;i<=4;i++)document.getElementById('dec-week-btn-'+i).classList.toggle('active',i===n);
+  month.classList.toggle('dec-no-data',!d);
+  document.getElementById('dec-empty-week').style.display=d?'none':'block';
+  decSet('dec-preview-meta',decPeriod(n)+' 2026'+(n===1?' · обновлённые выгрузки 1С и свод администраторов':n===2?' · данные восстановлены из свода от 14 декабря':n===3?' · обновлённые выгрузки 1С и сверенная сводка администраторов':''));
+  if(changed)Object.values(Chart.instances).filter(c=>c.canvas?.closest('#month-dec')).forEach(c=>c.destroy());
+  if(!d){
+    decSet('dec-empty-title','Неделя '+n+' · '+decPeriod(n));
+    decSet('dec-empty-description',n===4?'Данные за период не загружены. Период 28–31 декабря требует отдельного согласования.':'Данные за этот период пока не загружены.');
+    return;
+  }
+  renderDec();
+  requestAnimationFrame(()=>{renderDecVisibleCharts();Object.values(Chart.instances).filter(c=>c.canvas?.closest('#month-dec')).forEach(c=>c.resize());});
+}
+function decChart(id,config){
+  const canvas=document.getElementById(id);
+  const old=Chart.getChart(canvas);
+  if(old)return old;
+  return new Chart(canvas,config);
+}
+const decChartOptions=(opts={})=>({responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},datalabels:{display:false}},...opts});
+const decGrid={color:'rgba(92,105,55,.07)'};
+const decCurrencyTicks={callback:v=>Number(v).toLocaleString('ru-RU')};
+/* Weekly operational rating: 40% revenue/shift, 40% adjusted FIRST/new, 20% FIRST net/shift. */
+const DEC_RATING_PRIOR=5;
+function decAdminRating(people){
+  const valid=a=>Number.isFinite(a.shifts)&&a.shifts>0&&Number.isFinite(a.newQty)&&a.newQty>0&&Number.isFinite(a.firstQty)&&a.firstQty>=0&&a.firstQty<=a.newQty&&Number.isFinite(a.total)&&Number.isFinite(a.newRub);
+  const eligible=people.filter(valid);
+  const guests=eligible.reduce((s,a)=>s+a.newQty,0),first=eligible.reduce((s,a)=>s+a.firstQty,0);
+  const base=guests>0?first/guests:0;
+  const rows=people.map(a=>{
+    const perShift=a.shifts>0&&Number.isFinite(a.total)?a.total/a.shifts:null;
+    const firstPerShift=a.shifts>0&&Number.isFinite(a.newRub)?a.newRub/a.shifts:null;
+    const raw=a.newQty>0&&Number.isFinite(a.firstQty)?a.firstQty/a.newQty:null;
+    const adjusted=valid(a)?(a.firstQty+DEC_RATING_PRIOR*base)/(a.newQty+DEC_RATING_PRIOR):null;
+    return {name:a.name,perShift,firstPerShift,raw,adjusted,eligible:valid(a),newQty:a.newQty,score:null};
+  });
+  const comparable=rows.filter(a=>a.eligible);
+  const mxRevenue=Math.max(0,...comparable.map(a=>a.perShift)),mxConv=Math.max(0,...comparable.map(a=>a.adjusted)),mxFirst=Math.max(0,...comparable.map(a=>a.firstPerShift));
+  const points=(v,m,w)=>m>0?w*Math.max(0,v)/m:0;
+  for(const a of comparable){
+    a.revenuePoints=points(a.perShift,mxRevenue,40);
+    a.conversionPoints=points(a.adjusted,mxConv,40);
+    a.firstPoints=points(a.firstPerShift,mxFirst,20);
+    a.score=a.revenuePoints+a.conversionPoints+a.firstPoints;
+  }
+  rows.sort((a,b)=>(b.score??-Infinity)-(a.score??-Infinity));
+  const best=rows.find(a=>a.score!=null);
+  const leaders=best&&best.score>0?rows.filter(a=>a.score!=null&&Math.abs(a.score-best.score)<1e-8):[];
+  return {rows,leaders,base:guests>0?base:null};
+}
+function decCategoryLeaders(people,key){
+  const eligible=people.filter(a=>Number.isFinite(a[key]));
+  const max=Math.max(0,...eligible.map(a=>a[key]));
+  return max>0?{names:eligible.filter(a=>Math.abs(a[key]-max)<0.000001).map(a=>a.name),value:max}:{names:[],value:null};
+}
+function renderDecLeaders(people){
+  const result=decAdminRating(people),services=decCategoryLeaders(people,'abon'),goods=decCategoryLeaders(people,'tovar');
+  const score=result.leaders[0]?.score;
+  decSet('da-leader',result.leaders.map(r=>r.name).join(' / ')||'—');
+  decSet('da-leader-val',score!=null?score.toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+' из 100 баллов'+(result.leaders.length===1?' · новые: '+result.leaders[0].newQty+(result.leaders[0].newQty<5?' (малая выборка)':''):''):'Недостаточно данных');
+  decSet('da-leader-services',services.names.join(' / ')||'—');decSet('da-leader-services-val',decMoney(services.value));
+  decSet('da-leader-goods',goods.names.join(' / ')||'—');decSet('da-leader-goods-val',decMoney(goods.value));
+  const pt=v=>v==null?'—':v.toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const body=result.rows.map((r)=>{
+    const leader=result.leaders.some(x=>x.name===r.name);
+    const reason=r.score==null?(r.perShift==null?'Нет основных смен':r.newQty<=0?'Нет новых гостей':'Данные требуют сверки'):'';
+    return '<tr'+(leader?' class="dec-selected-row"':'')+'><td style="white-space:nowrap;font-weight:500">'+r.name+'</td>'+decCell(decMoney(r.perShift))+decCell(decNumber(r.newQty))+decCell(r.raw==null?'—':decPercent(r.raw*100))+decCell(r.adjusted==null?'—':decPercent(r.adjusted*100))+decCell(decMoney(r.firstPerShift))+decCell(pt(r.revenuePoints))+decCell(pt(r.conversionPoints))+decCell(pt(r.firstPoints))+decCell(r.score==null?'— <span style="font-size:10px;color:var(--muted)">'+reason+'</span>':'<b>'+pt(r.score)+'</b>')+'</tr>';
+  }).join('');
+  document.getElementById('dec-rating-body').innerHTML=body;
+  decSet('dec-rating-note','40% — продажи на смену; 40% — скорректированное отношение FIRST / новые; 20% — FIRST ₽ на смену. Для малой выборки конверсия сглаживается пятью условными гостями со средним показателем команды'+(result.base!=null?' ('+decPercent(result.base*100)+')':'')+'. Каждый показатель нормируется относительно максимума среди участников недели. Итоговый балл от 0 до 100 относится только к выбранной неделе. Отношение FIRST / новые не когортная конверсия. Без смен, новых гостей или при несопоставимых данных общий балл не рассчитывается.');
+}
+
 function renderDec(){
-  const W=WEEKS_DEC, C=CATS_DEC, T=TRIAL_DEC;
-  const safeSet=(id,val)=>{const el=document.getElementById(id);if(el)el.textContent=val;};
-  renderCatsTable('dec');
-
-  // 1. ПРОДАЖИ
-  (function(){
-    if(!W.labels.length){const pe=document.getElementById('ds-plan');if(pe){pe.textContent=fmtK(4000000);const ps=pe.parentElement.querySelector('.card-sub');if(ps)ps.textContent='план на декабрь';}return;}
-    const totalAll=MONTHLY.dec.total, abonAll=MONTHLY.dec.abon, tovarAll=MONTHLY.dec.tovar;
-    const avgWeek=Math.round(totalAll/W.labels.length);
-    const bestIdx=W.total.indexOf(Math.max(...W.total));
-    safeSet('ds-total',fmtK(totalAll));
-    safeSet('ds-abon', fmtK(abonAll));
-    safeSet('ds-tovar',fmtK(tovarAll));
-    safeSet('os-avg',  fmtK(avgWeek));
-    safeSet('os-best', W.labels[bestIdx]);
-    safeSet('os-best-val', fmt(W.total[bestIdx]));
-
-    const planEl=document.getElementById('ds-plan');
-    const planSubEl=planEl.parentElement.querySelector('.card-sub');
-    const monthPlan=4000000;
-    planEl.textContent=fmtK(monthPlan);
-    {const p=Math.round(totalAll/monthPlan*100);
-     const c=p>=100?G:p>=85?O:'#c0522a';
-     planSubEl.innerHTML=`<span style="color:${c};font-weight:600">${p}% от месячного плана · по загруженным неделям</span>`;}
-
-    const tb=document.getElementById('dWeekTable');
-    const fmHasWeekly = typeof FITMOST_DEC_WEEKLY!=='undefined';
-    const fmWeekly = fmHasWeekly ? FITMOST_DEC_WEEKLY : W.labels.map(()=>0);
-    let cumul=0,cumulPlanSum=0;
-    W.labels.forEach((lbl,i)=>{
-      const tr=document.createElement('tr');
-      const fmWk=fmWeekly[i]||0;
-      const rowTotal=W.total[i]+fmWk;
-      const trendStr=i>0?trend(W.total[i]+fmWeekly[i],W.total[i-1]+fmWeekly[i-1]):'';
-      const wPlan=W.plan[i];
-      const planPct=wPlan>0?Math.round(rowTotal/wPlan*100):null;
-      if(wPlan>0){cumul+=rowTotal;cumulPlanSum+=wPlan;}
-      const cumulPct=cumulPlanSum>0?Math.round(cumul/cumulPlanSum*100):null;
-      tr.innerHTML=`<td>${lbl}</td>
-        <td class="r">${fmt(W.abon[i])}</td>
-        <td class="r">${fmt(W.tovar[i])}</td>
-        
-        <td class="r">${fmt(rowTotal)} ${trendStr}</td>
-        <td class="r">${planPct!==null?planPill(planPct):'—'}</td>
-        <td class="r">${cumulPct!==null?planPill(cumulPct):'—'}</td>
-        <td class="r">${fmtN(W.visits[i])}</td>`;
-      tb.appendChild(tr);
+  const d=DEC_WEEK_DATA[decWeekSelected];
+  if(!d)return;
+  const total=decTotal(d),period=decPeriod(decWeekSelected),w3=decWeekSelected===3,w1=decWeekSelected===1;
+  decSet('dec-sales-heading','Продажи · '+period+' 2026');decSet('dec-visits-heading','Посещения и конверсия · '+period+' 2026');decSet('dec-admin-heading','Администраторы · '+period+' 2026');decSet('dec-control-heading','Контроль данных 1С · '+period+' 2026');
+  ['dec-cats-period','dec-admin-period','dec-newbies-period'].forEach(id=>decSet(id,period));
+  decSet('ds-total',decMoney(total)+(d.goodsPartial?'*':''));decSet('ds-abon',decMoney(d.services));decSet('ds-tovar',decMoney(d.goods)+(d.goodsPartial||d.goodsDerived?'*':''));decSet('ds-total-sub',d.goodsPartial?'предварительно · услуги + товары админов':'услуги + товары');decSet('ds-goods-sub',d.goodsDerived?'товары и прочие · расчётный остаток':'розничные продажи');decSet('dec-goods-chart-title',d.goodsDerived?'Товары и прочие продажи по дням (расчёт)':'Товары по дням и времени');decSetPlan(decPlanMode);decDisplay('dec-partial-banner',decLoaded.some(x=>x.goodsPartial||x.goodsDerived));
+  const monthServices=decSum('services'),monthGoods=decSum('goods'),monthTotal=monthServices+monthGoods,loadedPlan=decWeeklyPlan*decLoaded.length;
+  document.getElementById('dWeekTable').innerHTML=decPeriodLabels.map((label,i)=>{
+    const v=DEC_WEEK_DATA[i+1], selected=i+1===decWeekSelected,prev=decPrev(i+1),star=v?.goodsPartial?'*':'';
+    return '<tr'+(selected?' class="dec-selected-row"':'')+'><td>'+label+(i===0?' (к ноябрю)':'')+(v?'':' · нет данных')+'</td>'+decCell(v?decMoney(v.services):'—')+decCell(v?decMoney(v.goods)+(v.goodsDerived?'*':star):'—')+decCell(v?decMoney(decTotal(v))+star:'—')+decCell(decMoney(decWeeklyPlan))+decCell(v?decPercent(decTotal(v)/decWeeklyPlan*100)+star:'—')+decCell(v?decDiff(decTotal(v)-decWeeklyPlan)+star:'—')+decCell(v&&prev?decTrend(decRelative(decTotal(v),decTotal(prev)),'%',!!(v.goodsPartial||prev.goodsPartial)):'—')+decCell(v?v.visits:'—')+'</tr>';
+  }).join('')+'<tr class="tfoot"><td>Итого по загруженным неделям</td>'+decCell(decMoney(monthServices))+decCell(decMoney(monthGoods)+(decLoaded.some(x=>x.goodsPartial||x.goodsDerived)?'*':''))+decCell(decMoney(monthTotal)+(decLoaded.some(x=>x.goodsPartial)?'*':''))+decCell(decMoney(loadedPlan))+decCell(decPercent(monthTotal/loadedPlan*100)+(decLoaded.some(x=>x.goodsPartial)?'*':''))+decCell(decDiff(monthTotal-loadedPlan)+(decLoaded.some(x=>x.goodsPartial)?'*':''))+decCell('—')+decCell(decSum('visits'))+'</tr>';
+  [['Services',d.dailyServices],['Goods',d.dailyGoods]].forEach(([name,data])=>{decDisplay('dec-time-'+name,!!data);decDisplay('dec-time-empty-'+name,!data)});
+  document.getElementById('dCatsTableBody').innerHTML=d.categories.map(row=>'<tr><td>'+row.name+'</td>'+decCell(decMoney((w1||w3)&&row.name==='Аренда'?null:row.value))+'</tr>').join('')+'<tr class="tfoot"><td>ИТОГО</td>'+decCell(decMoney(total)+(d.goodsPartial?'*':''))+'</tr>';
+  decSet('dec-cats-note',w1?'Суммы нетто по 1С. '+'Товары и сертификаты — 54 669,07 ₽ по отдельной выгрузке 1С; совпадают со сводом администраторов. Полная выгрузка всех продаж: 577 314,07 ₽, из них 4 400 ₽ вне отборов услуг и товаров. Эти 4 400 ₽ не включены в сопоставимый итог 572 914,07 ₽, план и динамику до уточнения категории. '+'Аренда не выделена в предоставленной выгрузке. Fitmost добавляется отдельно в конце месяца.':w3?'Суммы нетто по 1С. Аренда не выделена в предоставленной выгрузке, не добавлена в итог. Товары включают подарочные сертификаты при наличии. Fitmost добавляется отдельно в конце месяца.':'Fitmost добавляется отдельно в конце месяца.');
+  decDisplay('dec-detail-panel',!!d.details);
+  if(d.details){
+    const order=['Абонементы групповые','Разовые','Мероприятия'];
+    document.getElementById('dec-detail-body').innerHTML=[...d.details].sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group)||b.value-a.value).map(r=>'<tr><td>'+r.group+'</td><td>'+r.name+'</td>'+decCell(r.qty)+decCell(decMoney(r.value))+'</tr>').join('')+'<tr class="tfoot"><td colspan="2">Итого услуги</td>'+decCell(d.details.reduce((s,r)=>s+r.qty,0))+decCell(decMoney(d.services))+'</tr>';
+  }
+  decSet('dv-total',d.visits);decSet('dv-first-month',d.first);decSet('dv-first-split',d.trial+' пробных · '+d.friend+' «приведи друга»');decSet('dv-first-sold',d.firstSold);decSet('dv-first-rub',decMoney(d.firstRub)+(w3?' · с возвратом':''));
+  decSet('dv-first-share',decPercent(d.first/d.visits*100));
+  document.getElementById('dVisitTable').innerHTML=decPeriodLabels.map((label,i)=>{
+      const v=DEC_WEEK_DATA[i+1],prev=decPrev(i+1);
+      return '<tr'+(i+1===decWeekSelected?' class="dec-selected-row"':'')+'><td>'+label+'</td>'+decCell(v?v.visits:'—')+decCell(v&&prev?decTrend(decRelative(v.visits,prev.visits)):'—')+decCell(v?v.first:'—')+decCell(v?decPercent(v.first/v.visits*100):'—')+'</tr>';
+  }).join('')+'<tr class="tfoot"><td>Итого по загруженным неделям</td>'+decCell(decSum('visits'))+decCell('—')+decCell(decSum('first'))+decCell(decPercent(decSum('first')/decSum('visits')*100))+'</tr>';
+  decDisplay('dec-visit-day-panel',!!d.dailyVisits);decDisplay('dec-first-types-panel',!!d.firstTypes);decDisplay('dec-first-types-missing',w1&&!d.firstTypes);
+  if(d.firstTypes){
+    document.getElementById('dec-first-types').innerHTML=[...d.firstTypes].sort((a,b)=>b.qty-a.qty).map(r=>'<tr><td>'+r.name+'</td>'+decCell(r.qty)+decCell(decMoney(r.value))+decCell(r.refund?decDiff(r.refund):'—')+decCell(decMoney(r.value+r.refund))+'</tr>').join('')+'<tr class="tfoot"><td>ИТОГО</td>'+decCell(d.firstSold)+decCell(decMoney(d.firstRub-d.firstReturns))+decCell(decDiff(d.firstReturns))+decCell(decMoney(d.firstRub))+'</tr>';
+  }
+  const people=[...d.people].sort((a,b)=>b.total-a.total);
+  const sums=Object.fromEntries(['abon','tovar','total','shifts','bu','bb','vu','vv','newQty','firstQty','newRub'].map(k=>[k,people.reduce((s,p)=>s+p[k],0)]));
+  decSet('da-shifts-sub',sums.shifts+' основных смен');decSet('da-total',decMoney(sums.total));decSet('da-abon',decMoney(sums.abon));decSet('da-tovar',decMoney(sums.tovar));decSet('da-avg',decMoney(sums.total/sums.shifts));renderDecLeaders(people);decSet('da-new',sums.firstQty+' шт.');decSet('da-new-rub',decMoney(sums.newRub));decSet('da-new-avg',decMoney(sums.newRub/sums.firstQty));
+  const decAdminOrder=['Аня Цибенко','Аня Лесная','Виктория Болдина','Яна Часовская','Мария Смирнова','Марина Дьячук','Настя Проценко'];
+  const decAdminRows=(w1||w3)?decAdminOrder.map(n=>people.find(a=>a.name===n)):people;
+  const convCell=(a,footer)=>{const v=a.newQty?a.firstQty/a.newQty*100:null;const color=(w1||w3)&&!footer&&v!=null?(v>=50?'#18784e':v<(w1?25:20)?'#cf4845':''):'';return '<td class="r"'+(color?' style="color:'+color+'"':'')+'>'+decPercent(v)+'</td>';};
+  const personRow=(a,label,footer=false)=>'<tr'+(footer?' class="tfoot"':'')+'><td style="white-space:nowrap;font-weight:500">'+label+'</td>'+decCell(decNumber(a.abon))+decCell(decNumber(a.tovar))+decCell('<b>'+decNumber(a.total)+'</b>')+decCell(a.shifts)+decCell(a.bu)+decCell(a.bb)+decCell(a.vu)+decCell(a.vv)+decCell(decNumber(a.shifts?a.total/a.shifts:null))+decCell(a.newQty)+decCell(a.firstQty)+decCell(decNumber(a.newRub))+convCell(a,footer)+'</tr>';
+  document.getElementById('dAdminTable').innerHTML=decAdminRows.map(a=>personRow(a,a.name)).join('')+personRow(sums,'ИТОГО',true);
+  decSet('dec-admin-note',w1?'Сводка 1–6 декабря: 12 основных смен. Продажи и смены сверены с 1С и графиком. Новые гости — 74 по вашей сводке и 62 по выгрузке посещений (разница 12); расчёт конв. в таблице по своду (8 / 74 = 10,8%). FIRST / новые не когортная конверсия.':w3?'Основная таблица — по итоговой сводке администраторов от 21 декабря. 14 основных смен (только 1-й администратор). 53 первых посещения распределены по времени и графику. Конв. — FIRST шт. / новые на смене, не когортная конверсия. First: 194 040 ₽ у администраторов; отдельный возврат 11 000 ₽ по продавцу вне таблицы → 183 040 ₽ нетто студии. Услуги и товары взяты из отдельных отчётов по администраторам; сверка с общими выгрузками — во вкладке «Контроль данных 1С».':'Сверка: 88 новых гостей по сводке администраторов и 87 первых посещений в общей сводке — разные источники; сопоставление не подтверждено. Товары: расхождение с 1С — 1 590 ₽. First / новые — арифметическое отношение, не когортная конверсия.');
+  const buyers=people.filter(a=>a.firstQty>0).sort((a,b)=>b.newRub-a.newRub);
+  document.getElementById('dNewbiesLegend').innerHTML=buyers.map(a=>'<div><b>'+a.name+'</b> · '+a.firstQty+' шт. · '+decMoney(a.newRub)+' · ср. чек '+decMoney(a.newRub/a.firstQty)+'</div>').join('')+'<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--light);font-weight:600">Итого: '+sums.firstQty+' шт. · '+decMoney(sums.newRub)+' · ср. чек '+decMoney(sums.newRub/sums.firstQty)+'</div>'+(w3?'<div style="font-size:11px;color:var(--muted)">Возврат −11 000 ₽ учтён в общем отчёте студии, не в продажах администраторов.</div>':'');
+  decDisplay('dec-reconcile',w1||w3);decDisplay('dec-reconcile-unavailable',!w1&&!w3);
+  if(w1||w3){
+    decSet('dec-reconcile-goods-head','Товары · полная');
+    decSet('dec-reconcile-note',w1?'Общие итоги 1С: услуги 518 245 ₽ против 462 245 ₽ в отдельной выгрузке по администраторам (включая Mobifitness и без продавца). Товары и сертификаты 54 669,07 ₽ совпадают с персональной выгрузкой. В полной выгрузке остаются 4 400 ₽ вне двух отборов (категория не подтверждена). В основной таблице оставлен утверждённый свод.':'Общие итоги 1С: услуги 768 477,25 ₽ против 723 477,25 ₽ в отдельной выгрузке по админам; товары 88 648,85 ₽ против 87 228,85 ₽. В общих услугах также есть продажи Mobifitness, API и без продавца. Не распределяем их между администраторами.');
+    const fs=people.reduce((s,a)=>s+a.fullAbon,0),fg=people.reduce((s,a)=>s+a.fullTovar,0);
+    document.getElementById('dec-reconcile-body').innerHTML=people.map(a=>'<tr><td>'+a.name+'</td>'+decCell(decMoney(a.fullAbon))+decCell(decDiff(a.fullAbon-a.abon))+decCell(decMoney(a.fullTovar))+decCell(decDiff(a.fullTovar-a.tovar))+'</tr>').join('')+'<tr class="tfoot"><td>Итого 7 администраторов</td>'+decCell(decMoney(fs))+decCell(decDiff(fs-sums.abon))+decCell(decMoney(fg))+decCell(decDiff(fg-sums.tovar))+'</tr>';
+  }
+  renderDecComparison(d,decWeekSelected);
+  renderDecVisibleCharts();
+}
+function renderDecVisibleCharts(){
+  const d=DEC_WEEK_DATA[decWeekSelected];if(!d || !document.getElementById('month-dec').classList.contains('active'))return;
+  const month=document.getElementById('month-dec');
+  const activeSection=month.querySelector('.sec.active')?.id;
+  const tipMoney={tooltip:{callbacks:{label:c=>c.dataset.label+': '+decMoney(c.raw)}},legend:{display:false},datalabels:{display:false}};
+  const stacked={x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:decGrid,ticks:decCurrencyTicks}};
+  if(activeSection==='dec-sec-sales'){
+    decChart('chartDecWeekly',{type:'bar',data:{labels:decPeriodLabels.map((s,i)=>s+(DEC_WEEK_DATA[i+1]?.goodsPartial||DEC_WEEK_DATA[i+1]?.goodsDerived?'*':'')),datasets:[
+      {label:'Услуги',data:decWeekValues('services'),backgroundColor:G,borderRadius:4,stack:'sales',order:2},
+      {label:'Товары',data:decWeekValues('goods'),backgroundColor:O,borderRadius:4,stack:'sales',order:2},
+      {type:'line',label:'План недели',data:decPeriodLabels.map(()=>decWeeklyPlan),borderColor:PU,borderDash:[7,5],borderWidth:2,pointRadius:0,fill:false,stack:'plan',order:1}
+    ]},options:decChartOptions({plugins:tipMoney,scales:{...stacked,y:{...stacked.y,suggestedMax:1200000}}})});
+    [['Services',d.dailyServices],['Goods',d.dailyGoods]].forEach(([name,arr])=>{
+      if(!arr)return;
+      decChart('chartDecDaily'+name,{type:'bar',data:{labels:decDayLabels,datasets:['Утро','День','Вечер'].map((label,i)=>({label,data:arr.map(row=>row[i]),backgroundColor:[B,G,O][i],borderRadius:3,stack:'s'}))},options:decChartOptions({plugins:tipMoney,scales:stacked})});
     });
-    const tf=document.createElement('tr');tf.className='tfoot';
-    const visTotal=W.visits.reduce((s,v)=>s+v,0);
-    const abonSum1C=W.abon.reduce((s,v)=>s+v,0);
-    const fmSum=fmHasWeekly?fmWeekly.reduce((s,v)=>s+v,0):(typeof FITMOST_DEC!=='undefined'?FITMOST_DEC:0);
-    tf.innerHTML=`<td>Итого</td><td class="r">${fmt(abonSum1C)}</td><td class="r">${fmt(tovarAll)}</td>
-      <td class="r">${fmt(totalAll)}</td><td class="r">—</td><td class="r">—</td><td class="r">${fmtN(visTotal)}</td>`;
-    tb.appendChild(tf);
-
-
-    new Chart(document.getElementById('chartDecWeekly'),{type:'bar',
-      data:{labels:W.labels,datasets:[
-        {label:'Абонементы',data:W.abon,backgroundColor:W.labels.map(()=>G),
-          borderRadius:{topLeft:0,topRight:0,bottomLeft:5,bottomRight:5},order:2,stack:'s',
-          datalabels:{display:ctx=>W.abon[ctx.dataIndex]>0,anchor:'center',align:'center',font:{size:10,weight:'600'},color:'white',formatter:v=>Math.round(v/1000)+'к'}},
-        {label:'Товары',data:W.tovar,backgroundColor:W.labels.map(()=>O),
-          borderRadius:{topLeft:5,topRight:5,bottomLeft:0,bottomRight:0},order:2,stack:'s',
-          datalabels:{display:ctx=>W.tovar[ctx.dataIndex]>50000,anchor:'center',align:'center',font:{size:9,weight:'600'},color:'white',formatter:v=>Math.round(v/1000)+'к'}},
-        {label:'План',data:W.plan,type:'line',borderColor:PU,borderDash:[6,4],pointRadius:0,borderWidth:2,fill:false,order:1,
-          datalabels:{display:false}},
-      ]},
-      options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmt(ctx.raw)}}},
-        scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(92,105,55,.07)'},ticks:{callback:v=>v.toLocaleString('ru-RU')}}}}
-    });
-
-    const sets=[{label:'Выходные',key:'wknd',c:G},{label:'Вечер',key:'eve',c:O},{label:'Утро',key:'morn',c:B}];
-    const stackChart=(canvasId,labels,data,showSums)=>{
-      new Chart(document.getElementById(canvasId),{type:'bar',
-        data:{labels,datasets:sets.map(s=>({
-          label:s.label,data:toRub(data[s.key]),
-          backgroundColor:labels.map(()=>s.c),
-          borderRadius:3,stack:'s',
-          datalabels:{
-            display:ctx=>{const v=toRub(data[s.key])[ctx.dataIndex];return showSums?v>500:v>50000;},
-            anchor:'center',align:'center',
-            font:{size:showSums?9:10,weight:'600'},color:'white',
-            formatter:v=>showSums?Math.round(v/1000)+'к':Math.round(v/1000),
-          },
-        }))},
-        options:{responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmt(ctx.raw)}}},
-          scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(92,105,55,.07)'},ticks:{callback:v=>v.toLocaleString('ru-RU')}}}}
-      });
-    };
-    stackChart('chartDecAbonCats',C.labels,C.abon,false);
-    stackChart('chartDecTovarCats',C.labels,C.tovar,true);
-  })();
-
-  // 2. ПОСЕЩЕНИЯ
-  (function(){
-    if(!W.labels.length){return;}
-    const totalVisits=W.visits.reduce((s,v)=>s+v,0);
-    const totalFirst=W.first.reduce((s,v)=>s+v,0);
-    safeSet('dv-total', fmtN(totalVisits));
-    safeSet('dv-first-month', fmtN(totalFirst));
-    {
-      const totalTrial=FIRST_SPLIT_DEC.trial.reduce((s,v)=>s+v,0);
-      const totalFriend=FIRST_SPLIT_DEC.friend.reduce((s,v)=>s+v,0);
-      const subEl=document.getElementById('dv-first-month').parentElement.querySelector('.card-sub');
-      subEl.innerHTML=`пробное ${totalTrial} · друг ${totalFriend}`;
-    }
-
-    new Chart(document.getElementById('chartDecVisits'),{type:'bar',
-      data:{labels:W.labels,datasets:[
-        {label:'Посещения',data:W.visits,backgroundColor:W.labels.map(()=>B),borderRadius:5,order:2,
-          datalabels:{anchor:'end',align:'end',offset:2,font:{size:11,weight:'600'},color:'#6ab4d8',formatter:v=>fmtN(v)}},
-        {label:'Первые посещения',data:W.first,type:'line',borderColor:G,pointBackgroundColor:G,
-          pointRadius:5,borderWidth:2,fill:false,order:1,
-          datalabels:{display:true,anchor:'end',align:'top',offset:4,font:{size:11,weight:'600'},color:G,formatter:v=>v+''}},
-      ]},
-      options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+' чел.'}}},
-        scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(92,105,55,.07)'},suggestedMax:Math.max(...W.visits)*1.25}}}
-    });
-
-    const tb=document.getElementById('dVisitTable');
-    W.labels.forEach((lbl,i)=>{
-      const tr=document.createElement('tr');
-      let trendStr;
-      if(i>0){ trendStr=trend(W.visits[i],W.visits[i-1]); }
-      else if(typeof TRIAL_NOV!=='undefined' && TRIAL_NOV.visits.length){
-        // Первая неделя месяца — сравниваем с последней неделей предыдущего месяца
-        const prevLastVisits=TRIAL_NOV.visits[TRIAL_NOV.visits.length-1];
-        trendStr=trend(W.visits[i],prevLastVisits)+' <span style="font-size:10px;color:var(--muted)">к ноябрю</span>';
-      } else { trendStr=''; }
-      tr.innerHTML=`<td>${lbl}</td><td class="r">${fmtN(W.visits[i])}</td>
-        <td class="r">${trendStr}</td>
-        <td class="r">${fmtN(W.first[i])}</td><td class="r">${pct(W.first[i],W.visits[i])}</td>`;
-      tb.appendChild(tr);
-    });
-
-    new Chart(document.getElementById('chartDecFirstSplit'),{type:'bar',
-      data:{labels:FIRST_SPLIT_DEC.labels,datasets:[
-        {label:'Пробное занятие',data:FIRST_SPLIT_DEC.trial,backgroundColor:G,stack:'s',borderRadius:3,
-          datalabels:{anchor:'center',align:'center',font:{size:10,weight:'600'},color:'white',formatter:v=>v}},
-        {label:'Приведи друга',data:FIRST_SPLIT_DEC.friend,backgroundColor:O,stack:'s',borderRadius:3,
-          datalabels:{anchor:'center',align:'center',font:{size:9,weight:'600'},color:'white',formatter:v=>v>0?v:''}},
-      ]},
-      options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw}}},
-        scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(92,105,55,.07)'}}}}
-    });
-  })();
-
-  // 3. КОНВЕРСИЯ / FIRST
-  (function(){
-    if(!T.labels.length){return;}
-    const convPct=T.conversion.map((c,i)=>(T.trial[i]>0&&T.conversion.some(x=>x>0))?Math.round(c/T.trial[i]*100):null);
-    new Chart(document.getElementById('chartDecTrialWeeks'),{type:'bar',
-      data:{labels:T.labels,datasets:[
-        {label:'Купили First',data:T.conversion,backgroundColor:'rgba(92,105,55,.82)',
-          stack:'visits',borderRadius:0,order:2,yAxisID:'y',
-          datalabels:{display:ctx=>T.conversion[ctx.dataIndex]>0,anchor:'center',align:'center',
-            font:{size:10,weight:'700'},color:'#fff',formatter:v=>v>0?v+' абон.':''}},
-        {label:'Остальные первые',data:T.trial.map((v,i)=>v-(T.conversion[i]||0)),
-          backgroundColor:'rgba(155,137,196,.55)',
-          stack:'visits',borderRadius:5,order:2,yAxisID:'y',
-          datalabels:{display:ctx=>true,anchor:'end',align:'end',offset:3,
-            font:{size:10,weight:'600'},color:PU,formatter:(v,ctx)=>T.trial[ctx.dataIndex]}},
-        {label:'% конверсии',data:convPct,type:'line',borderColor:O,pointBackgroundColor:O,
-          pointRadius:5,borderWidth:2,fill:false,order:1,yAxisID:'y1',datalabels:{display:false}}
-      ]},
-      options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:false},tooltip:{mode:'index',callbacks:{label:ctx=>ctx.datasetIndex===2?ctx.dataset.label+': '+(ctx.raw!=null?ctx.raw+'%':'—'):ctx.dataset.label+': '+ctx.raw}}},
-        scales:{x:{stacked:true,grid:{display:false}},
-          y:{stacked:true,grid:{color:'rgba(92,105,55,.07)'},title:{display:true,text:'Пробных, шт.'}},
-          y1:{position:'right',grid:{display:false},title:{display:true,text:'Конверсия, %'},ticks:{callback:v=>v+'%'}}}}
-    });
-
-    new Chart(document.getElementById('chartDecTrialPie2'),{type:'doughnut',
-      data:{labels:TRIAL_PIE2_DEC.labels,datasets:[{data:TRIAL_PIE2_DEC.qty,backgroundColor:TRIAL_PIE2_DEC.colors,borderWidth:2}]},
-      plugins:[{id:'outlabel',afterDraw(chart){
-        const {ctx,chartArea,data}=chart;
-        const meta=chart.getDatasetMeta(0);
-        const cx=(chartArea.left+chartArea.right)/2, cy=(chartArea.top+chartArea.bottom)/2;
-        meta.data.forEach((arc,i)=>{
-          const mid=(arc.startAngle+arc.endAngle)/2;
-          const r=arc.outerRadius;
-          const col=data.datasets[0].backgroundColor[i];
-          const cos=Math.cos(mid), sin=Math.sin(mid);
-          ctx.save();
-          ctx.strokeStyle=col; ctx.lineWidth=1; ctx.globalAlpha=0.7;
-          ctx.beginPath();
-          ctx.moveTo(cx+(r+4)*cos, cy+(r+4)*sin);
-          ctx.lineTo(cx+(r+24)*cos, cy+(r+24)*sin);
-          ctx.stroke();
-          ctx.globalAlpha=1;
-          const lx=cx+(r+30)*cos, ly=cy+(r+30)*sin;
-          ctx.textAlign=cos>0.12?'left':cos<-0.12?'right':'center';
-          ctx.textBaseline='middle';
-          ctx.fillStyle=col;
-          ctx.font='bold 11px Montserrat,sans-serif';
-          ctx.fillText(data.labels[i], lx, ly-8);
-          ctx.font='10px Montserrat,sans-serif';
-          ctx.fillText(data.datasets[0].data[i]+' шт.', lx, ly+7);
-          ctx.restore();
-        });
-        const total=data.datasets[0].data.reduce((s,v)=>s+v,0);
-        ctx.save();
-        ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillStyle='#3A3A2A';
-        ctx.font='bold 20px Montserrat,sans-serif';
-        ctx.fillText(total, cx, cy-9);
-        ctx.fillStyle='#aaa';
-        ctx.font='11px Montserrat,sans-serif';
-        ctx.fillText('абон.', cx, cy+10);
-        ctx.restore();
-      }}],
-      options:{responsive:true,maintainAspectRatio:false,
-        layout:{padding:{top:65,bottom:65,left:130,right:130}},
-        plugins:{datalabels:{display:false},legend:{display:false}}
-      }
-    });
-  })();
-
-  // 4. АДМИНИСТРАТОРЫ
-  (function(){
-    if(!ADMINS_DEC.length){return;}
-    const active=ADMINS_DEC.filter(a=>a.total>0);
-    const totalAbon=ADMINS_DEC.reduce((s,a)=>s+a.abon,0);
-    const totalTovar=ADMINS_DEC.reduce((s,a)=>s+a.tovar,0);
-    const totalAll=totalAbon+totalTovar;
-    const totalNew=ADMINS_DEC.reduce((s,a)=>s+a.newQty,0);
-    const totalNewR=ADMINS_DEC.reduce((s,a)=>s+a.newRub,0);
-    const leader=active[0];
-    // Сравнение с предыдущим месяцем (июль) — по правилу "текущий месяц vs предыдущий"
-    const prevAbon=ADMINS_NOV.reduce((s,a)=>s+a.abon,0);
-    const prevTovar=ADMINS_NOV.reduce((s,a)=>s+a.tovar,0);
-    const prevAll=prevAbon+prevTovar;
-    const prevShifts=ADMINS_NOV.reduce((s,a)=>s+a.shifts,0);
-    const prevAvgShift=prevShifts>0?prevAll/prevShifts:0;
-    const prevNew=ADMINS_NOV.reduce((s,a)=>s+a.newQty,0);
-    const prevNewR=ADMINS_NOV.reduce((s,a)=>s+a.newRub,0);
-    const prevNewAvg=prevNew>0?prevNewR/prevNew:0;
-    safeSet('da-total',fmtK(totalAll));
-    safeSet('da-abon',fmtK(totalAbon));
-    safeSet('da-tovar',fmtK(totalTovar));
-    const totalShiftsAll=ADMINS_DEC.reduce((s,a)=>s+a.shifts,0);
-    const avgShiftDec=totalAll/totalShiftsAll;
-    safeSet('da-avg',fmtK(Math.round(avgShiftDec)));
-    safeSet('da-leader',leader.name);
-    safeSet('da-leader-val',fmt(leader.total));
-    safeSet('da-new',totalNew+' шт.');
-    safeSet('da-new-rub',fmt(totalNewR));
-    const avgNewDec=totalNew>0?totalNewR/totalNew:0;
-    {
-      const addTrend=(id,cur,prev)=>{
-        const el=document.getElementById(id);
-        if(!el) return;
-        el.insertAdjacentHTML('beforeend',' '+trend(cur,prev)+' <span style="font-size:10px;color:var(--muted)">к ноябрю</span>');
-      };
-      addTrend('da-total',totalAll,prevAll);
-      addTrend('da-abon',totalAbon,prevAbon);
-      addTrend('da-tovar',totalTovar,prevTovar);
-      addTrend('da-avg',avgShiftDec,prevAvgShift);
-      window._prevNewR_dec=prevNewR;
-      window._prevNewAvg_dec=prevNewAvg;
-    }
-
-    const tb=document.getElementById('dAdminTable');
-    const moneyExact=v=>Number(v).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});
-    ADMINS_DEC.forEach(adm=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML=`<td style="font-weight:500;white-space:nowrap">${adm.name}</td>
-        <td class="r">${moneyExact(adm.abon)}</td>
-        <td class="r">${moneyExact(adm.tovar)}</td>
-        <td class="r" style="font-weight:600">${moneyExact(adm.total)}</td>
-        <td class="r">${adm.shifts}</td>
-        <td class="r">${adm.bu}</td>
-        <td class="r">${adm.bb}</td>
-        <td class="r">${adm.vu}</td>
-        <td class="r">${adm.vv}</td>
-        <td class="r">${moneyExact(adm.perShift)}</td>
-        <td class="r">${adm.newQty}</td>
-        <td class="r">${adm.firstQty}</td>
-        <td class="r">${moneyExact(adm.newRub)}</td>
-        <td class="r">${adm.conversion===100?'100%':adm.conversion.toFixed(1).replace('.',',')+'%'}</td>`;
-      tb.appendChild(tr);
-    });
-    const tf=document.createElement('tr');tf.className='tfoot';
-    const totalShifts=ADMINS_DEC.reduce((s,a)=>s+a.shifts,0);
-    const totalBU=ADMINS_DEC.reduce((s,a)=>s+a.bu,0);
-    const totalBB=ADMINS_DEC.reduce((s,a)=>s+a.bb,0);
-    const totalVU=ADMINS_DEC.reduce((s,a)=>s+a.vu,0);
-    const totalVV=ADMINS_DEC.reduce((s,a)=>s+a.vv,0);
-    const totalFirst=ADMINS_DEC.reduce((s,a)=>s+a.firstQty,0);
-    const totalConv=totalNew>0?totalFirst/totalNew*100:0;
-    tf.innerHTML=`<td>ИТОГО</td><td class="r">${moneyExact(totalAbon)}</td><td class="r">${moneyExact(totalTovar)}</td>
-      <td class="r">${moneyExact(totalAll)}</td><td class="r">${totalShifts}</td>
-      <td class="r">${totalBU}</td><td class="r">${totalBB}</td><td class="r">${totalVU}</td><td class="r">${totalVV}</td>
-      <td class="r">${moneyExact(totalAll/totalShifts)}</td><td class="r">${totalNew}</td><td class="r">${totalFirst}</td>
-      <td class="r">${moneyExact(totalNewR)}</td><td class="r">${totalConv.toFixed(1).replace('.',',')}%</td>`;
-    tb.appendChild(tf);
-
-    new Chart(document.getElementById('chartDecAdmins'),{type:'bar',
-      data:{labels:active.map(a=>a.name),datasets:[
-        {label:'Услуги',data:active.map(a=>a.abon),backgroundColor:G,borderRadius:4},
-        {label:'Товары',data:active.map(a=>a.tovar),backgroundColor:O,borderRadius:4},
-      ]},
-      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-        plugins:{datalabels:{display:false},legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmt(ctx.raw)}}},
-        scales:{x:{stacked:true,grid:{color:'rgba(92,105,55,.07)'},ticks:{callback:v=>v.toLocaleString('ru-RU')}},y:{stacked:true,grid:{display:false}}}}
-    });
-  })();
-
-  // 4b. НОВИЧКАМ (First 20%) — не зависит от табеля смен, можно рендерить отдельно
-  (function(){
-    if(!NEWBIES_DEC.labels.length){return;}
-    const totalNew=NEWBIES_DEC.qty.reduce((s,v)=>s+v,0);
-    const totalNewR=NEWBIES_DEC.revenue.reduce((s,v)=>s+v,0);
-    safeSet('da-new',totalNew+' шт.');
-    safeSet('da-new-rub',fmt(totalNewR));
-    const avgNew=totalNew>0?Math.round(totalNewR/totalNew):0;
-    safeSet('da-new-avg',avgNew>0?fmtK(avgNew):'—');
-    {
-      const el1=document.getElementById('da-new-rub');
-      if(el1&&typeof window._prevNewR_dec!=='undefined') el1.insertAdjacentHTML('beforeend',' '+trend(totalNewR,window._prevNewR_dec)+' <span style="font-size:10px;color:var(--muted)">к ноябрю</span>');
-      const el2=document.getElementById('da-new-avg');
-      if(el2&&typeof window._prevNewAvg_dec!=='undefined') el2.insertAdjacentHTML('beforeend',' '+trend(avgNew,window._prevNewAvg_dec)+' <span style="font-size:10px;color:var(--muted)">к ноябрю</span>');
-    }
-    new Chart(document.getElementById('chartDecNewbies'),{type:'bar',
-      data:{labels:NEWBIES_DEC.labels,datasets:[{label:'Продажи новичкам',data:NEWBIES_DEC.revenue,backgroundColor:NEWBIES_DEC.colors,borderRadius:6,
-        datalabels:{anchor:'end',align:'end',font:{size:10,weight:'600'},color:G,formatter:v=>Math.round(v/1000)+'к'}}]},
-      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-        plugins:{datalabels:{display:true},legend:{display:false},tooltip:{callbacks:{label:ctx=>'Продажи: '+fmt(ctx.raw)}}},
-        scales:{x:{grid:{color:'rgba(92,105,55,.07)'},ticks:{callback:v=>v.toLocaleString('ru-RU')}},y:{grid:{display:false}}}}
-    });
-    const legEl=document.getElementById('dNewbiesLegend');
-    NEWBIES_DEC.labels.forEach((lbl,i)=>{const avg=Math.round(NEWBIES_DEC.revenue[i]/NEWBIES_DEC.qty[i]);legEl.innerHTML+=`<div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:2px;background:${NEWBIES_DEC.colors[i]};flex-shrink:0"></div><span><b>${lbl}</b> — ${NEWBIES_DEC.qty[i]} чел., ${fmt(NEWBIES_DEC.revenue[i])}, ср.чек ${fmt(avg)}</span></div>`;});
-    legEl.innerHTML+=`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--light);font-weight:600">Итого: ${totalNew} новичков · ${fmt(totalNewR)} · ср.чек ${fmt(avgNew)}</div>`;
-  })();
+  }else if(activeSection==='dec-sec-visits'){
+    decChart('chartDecVisits',{type:'bar',data:{labels:decPeriodLabels,datasets:[
+      {label:'Посещения',data:decWeekValues('visits'),backgroundColor:B,borderRadius:5,order:2},
+      {type:'line',label:'Первые посещения',data:decWeekValues('first'),borderColor:G,backgroundColor:G,pointRadius:5,spanGaps:false,order:1}
+    ]},options:decChartOptions({scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:decGrid}}})});
+    decChart('chartDecFirstSplit',{type:'bar',data:{labels:decPeriodLabels,datasets:[
+      {label:'Пробное занятие',data:decWeekValues('trial'),backgroundColor:G,stack:'s',borderRadius:3},
+      {label:'Приведи друга',data:decWeekValues('friend'),backgroundColor:O,stack:'s',borderRadius:3}
+    ]},options:decChartOptions({scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:decGrid}}})});
+    decChart('chartDecTrialWeeks',{type:'bar',data:{labels:decPeriodLabels,datasets:[
+      {label:'Первые посещения',data:decWeekValues('first'),backgroundColor:PU,borderRadius:3},
+      {label:'Продажи First',data:decWeekValues('firstSold'),backgroundColor:G,borderRadius:3}
+    ]},options:decChartOptions({scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:decGrid}}})});
+    if(d.dailyVisits)decChart('chartDecVisitDays',{type:'bar',data:{labels:decDayLabels,datasets:[
+      {label:'Все посещения',data:d.dailyVisits,backgroundColor:B,borderRadius:3},
+      {label:'Первые посещения',data:d.dailyFirst,backgroundColor:G,borderRadius:3}
+    ]},options:decChartOptions({scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:decGrid}}})});
+  }else if(activeSection==='dec-sec-admins'){
+    const people=[...d.people].sort((a,b)=>b.total-a.total);
+    decChart('chartDecAdmins',{type:'bar',data:{labels:people.map(a=>a.name),datasets:[
+      {label:'Услуги',data:people.map(a=>a.abon),backgroundColor:G,borderRadius:4,stack:'s'},
+      {label:'Товары',data:people.map(a=>a.tovar),backgroundColor:O,borderRadius:4,stack:'s'}
+    ]},options:decChartOptions({indexAxis:'y',plugins:tipMoney,scales:{x:{stacked:true,beginAtZero:true,grid:decGrid,ticks:decCurrencyTicks},y:{stacked:true,grid:{display:false}}}})});
+    const buyers=people.filter(a=>a.firstQty>0).sort((a,b)=>b.newRub-a.newRub);
+    decChart('chartDecNewbies',{type:'bar',data:{labels:buyers.map(a=>a.name),datasets:[{label:'First ₽',data:buyers.map(a=>a.newRub),backgroundColor:[G,B,PU,O,SAGE,'#c8956a','#829269'],borderRadius:5}]},options:decChartOptions({indexAxis:'y',plugins:tipMoney,scales:{x:{beginAtZero:true,grid:decGrid,ticks:decCurrencyTicks},y:{grid:{display:false}}}})});
+  }
 }
 
 
@@ -4787,6 +5343,7 @@ function showSection(name,btn){
   const target=pane.querySelector('#'+pfx+'-sec-'+name);
   if(target) target.classList.add('active');
   if(btn) btn.classList.add('active');
+  if(pfx==='dec') requestAnimationFrame(renderDecVisibleCharts);
 }
 const _rendered={};
 function showMonth(id,btn){
@@ -4794,6 +5351,10 @@ function showMonth(id,btn){
   document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));
   document.getElementById('month-'+id).classList.add('active');
   btn.classList.add('active');
+  document.getElementById('dec-control-tab').style.display=id==='dec'?'':'none';
+  const activeSection=document.getElementById('month-'+id).querySelector('.sec.active');
+  const sectionName=activeSection?.id.split('-sec-')[1]||'sales';
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.toggle('active',b.dataset.section===sectionName));
   // Badge is always 2026 — no month label
   // badge stays '2026'
   if(!_rendered[id]&&id==='apr'){renderMonth('apr');_rendered[id]=true;}
@@ -4805,6 +5366,7 @@ function showMonth(id,btn){
   if(!_rendered[id]&&id==='oct'){renderOct();_rendered[id]=true;}
   if(!_rendered[id]&&id==='nov'){renderNov();_rendered[id]=true;}
   if(!_rendered[id]&&id==='dec'){renderDec();_rendered[id]=true;}
+  if(id==='dec') requestAnimationFrame(renderDecVisibleCharts);
 }
 
 // ── РЕНДЕРИНГ ─────────────────────────────────
@@ -5175,8 +5737,8 @@ function renderMonth(prefix){
 
 // ── INIT ──────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function(){
-  renderNov();
-  _rendered['nov']=true;
+  renderDec();
+  _rendered['dec']=true;
 });
 </script>
 </body>
